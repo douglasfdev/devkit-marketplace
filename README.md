@@ -47,9 +47,11 @@
 
 ## 🚀 Quick Start
 
-### Install the CLI (no installation needed)
+### Run the CLI (no installation needed)
+Use `npx` or `bunx` to run directly from GitHub — no `npm install` required:
+
 ```bash
-# Run directly via npx
+# List all items
 npx github:douglasfdev/devkit-marketplace list
 
 # Or with bun
@@ -59,48 +61,51 @@ bunx github:douglasfdev/devkit-marketplace list
 ### List available items
 ```bash
 # All items
-ai-marketplace list
+npx github:douglasfdev/devkit-marketplace list
 
 # Filter by type
-ai-marketplace list --type skill
-ai-marketplace list --type agent
-ai-marketplace list --type plugin
-ai-marketplace list --type mcp
+npx github:douglasfdev/devkit-marketplace list --type skill
+npx github:douglasfdev/devkit-marketplace list --type agent
+npx github:douglasfdev/devkit-marketplace list --type plugin
+npx github:douglasfdev/devkit-marketplace list --type mcp
 
 # Filter by target provider
-ai-marketplace list --target opencode
-ai-marketplace list --target claude
-ai-marketplace list --target copilot
-ai-marketplace list --target agents-md
+npx github:douglasfdev/devkit-marketplace list --target opencode
+npx github:douglasfdev/devkit-marketplace list --target claude
+npx github:douglasfdev/devkit-marketplace list --target copilot
+npx github:douglasfdev/devkit-marketplace list --target agents-md
 
 # Filter by tags
-ai-marketplace list --tags planning,architecture
+npx github:douglasfdev/devkit-marketplace list --tags planning,architecture
 ```
 
 ### Get detailed info
 ```bash
-ai-marketplace info plugin:collab-workflow
-ai-marketplace info skill:spec-first
-ai-marketplace info agent:code-auditor
-ai-marketplace info mcp:git-context
+npx github:douglasfdev/devkit-marketplace info plugin:collab-workflow
+npx github:douglasfdev/devkit-marketplace info skill:spec-first
+npx github:douglasfdev/devkit-marketplace info agent:code-auditor
+npx github:douglasfdev/devkit-marketplace info mcp:git-context
 ```
 
 ### Install for your provider
 ```bash
 # Install a plugin (includes its skills, agents, MCPs)
-ai-marketplace install plugin:collab-workflow --target=opencode --dest=/path/to/project
+npx github:douglasfdev/devkit-marketplace install plugin:collab-workflow --target=opencode --dest=/path/to/project
 
 # Install a standalone skill
-ai-marketplace install skill:spec-first --target=claude --dest=/path/to/project
+npx github:douglasfdev/devkit-marketplace install skill:spec-first --target=claude --dest=/path/to/project
 
 # Install an agent
-ai-marketplace install agent:code-auditor --target=copilot --dest=/path/to/project
+npx github:douglasfdev/devkit-marketplace install agent:code-auditor --target=copilot --dest=/path/to/project
 
 # Install an MCP server
-ai-marketplace install mcp:git-context --target=opencode --dest=/path/to/project
+npx github:douglasfdev/devkit-marketplace install mcp:git-context --target=opencode --dest=/path/to/project
 
 # Dry run (see what would happen)
-ai-marketplace install plugin:collab-workflow --target=opencode --dry-run
+npx github:douglasfdev/devkit-marketplace install plugin:collab-workflow --target=opencode --dry-run
+
+# Use current directory as destination (when already in your project folder)
+npx github:douglasfdev/devkit-marketplace install skill:spec-first --target=opencode --dest=.
 ```
 
 ### Supported Targets
