@@ -113,11 +113,130 @@ npx github:douglasfdev/devkit-marketplace install skill:spec-first --target=open
 |--------|-----------------|
 | `claude` | `.claude/skills/`, `.mcp.json` |
 | `copilot` | `.github/copilot-instructions.md`, `.github/agents/*.agent.md` |
-| `opencode` | `.opencode/skills/`, `opencode.json` |
+| `opencode` | `.opencode/skills/`, `.opencode/agents/`, `.opencode/commands/`, `opencode.json` |
 | `cursor` | `.cursor/rules/` (planned) |
 | `windsurf` | `.windsurf/rules/` (planned) |
 | `codex` | `.codex/` (planned) |
 | `agents-md` | `AGENTS.md` (managed section) |
+
+### Using Slash Commands (OpenCode)
+
+After installing a plugin for OpenCode, use slash commands with **`/`** (not `:`):
+
+```bash
+# In OpenCode TUI or terminal
+/devkit-spec/openapi create "Payment API" --spec SPEC-042
+/devkit-spec/plan SPEC-042
+/devkit-spec/validate SPEC-042 --ruleset extended,security
+/devkit-spec/adr create "Idempotency keys" --spec SPEC-042
+/devkit-spec/generate SPEC-042 --lang typescript,python
+/devkit-spec/test SPEC-042 --type all
+/devkit-spec/contract verify --provider payment-service
+/devkit-spec/trace SPEC-042
+/devkit-spec/review SPEC-042 --reviewers @architect
+
+# FINAL: executes pipeline only if all 9 gates pass
+/devkit-spec/apply SPEC-042
+
+# collab-workflow
+/collab-workflow/plan kickoff --topic "Payment Refunds"
+/collab-workflow/review architecture --spec SPEC-042
+/collab-workflow/audit security --path src/payments
+/collab-workflow/context history --path src/payments --since 30d
+/collab-workflow/apply plan
+```
+
+> **Note:** OpenCode nested commands use `/` as separator (e.g., `/devkit-spec/adr`), not `:`.
+
+#### DevKit Spec Pipeline Gates
+
+The `/devkit-spec/apply` command is the **final gate** — it only executes if all 9 gates pass:
+
+| Gate | Command | Verification |
+|------|---------|--------------|
+| 1. Spec Authored | `/devkit-spec/openapi` or `/devkit-spec/spec` | Spec exists, `status: approved` |
+| 2. Tasks Defined | `/devkit-spec/plan` | Tasks in `.devkit-spec/tasks-{SPEC}.json` |
+| 3. Governance | `/devkit-spec/validate` | Rulesets pass (extended, security, performance) |
+| 4. ADRs Accepted | `/devkit-spec/adr` | Required ADRs `status: accepted` |
+| 5. Code Generated | `/devkit-spec/generate` | Code in `.devkit-spec/generated/`, reviewed |
+| 6. Tests Generated | `/devkit-spec/test` | Tests in `.devkit-spec/tests/`, reviewed |
+| 7. Contracts Verified | `/devkit-spec/contract` | Pact contracts verified, published |
+| 8. Traceability Complete | `/devkit-spec/trace` | RTM done, coverage ≥ 80% |
+| 9. Review Approved | `/devkit-spec/review` | `spec-architect` approved |
+
+If any gate is missing, `/devkit-spec/apply SPEC-042` blocks and tells you exactly what to run.
+
+#### Pipeline State
+
+Each spec tracks its pipeline state in `.devkit-spec/pipeline-state-{SPEC}.json`:
+
+```json
+{
+  "spec": "SPEC-042",
+  "gates": {
+    "spec-authored": { "status": "passed", "at": "2026-12-12T10:00:00Z" },
+    "tasks-defined": { "status": "passed", "at": "2026-12-12T10:15:00Z", "taskCount": 12 },
+    "governance": { "status": "passed", "rulesets": ["extended","security"], "at": "2026-12-12T10:30:00Z" },
+    "adrs": { "status": "passed", "adrs": ["ADR-012"], "at": "2026-12-12T11:00:00Z" },
+    "code-generated": { "status": "passed", "reviewedBy": "@dev1", "at": "2026-12-12T12:00:00Z" },
+    "tests-generated": { "status": "passed", "reviewedBy": "@dev1", "at": "2026-12-12T12:30:00Z" },
+    "contracts": { "status": "passed", "verified": true, "published": true, "at": "2026-12-12T13:00:00Z" },
+    "traceability": { "status": "passed", "coverage": 0.87, "threshold": 0.8, "at": "2026-12-12T13:30:00Z" },
+    "review": { "status": "passed", "approvedBy": "@architect", "at": "2026-12-12T14:00:00Z" }
+  },
+  "appliedAt": "2026-12-12T14:30:00Z",
+  "commit": "abc1234"
+}
+```
+
+#### Staging Area
+
+Generated artifacts wait in `.devkit-spec/` until you approve and run `/devkit-spec/apply`:
+
+```
+.devkit-spec/
+├── generated/          # Code from /devkit-spec/generate
+├── tests/              # Tests from /devkit-spec/test
+├── adrs/
+│   └── draft-ADR-XXX.md
+├── trace/              # Traceability docs
+├── tasks-{SPEC}.json   # Task breakdown
+├── validation-{SPEC}.json  # Validation results
+└── pipeline-state-{SPEC}.json
+```
+
+After `/devkit-spec/apply`:
+- Code moves to `src/`
+- Tests move to `tests/`
+- ADRs finalize to `docs/adr/`
+- Traceability to `docs/traceability/`
+- Spec status → `implemented`
+
+#### Creating Custom Slash Commands
+
+Any plugin can include slash commands by adding a `commands/` folder:
+
+```
+plugins/my-plugin/
+├── plugin.json
+├── commands/
+│   └── my-plugin/
+│       ├── index.md        # /my-plugin (help)
+│       ├── do-thing.md     # /my-plugin/do-thing
+│       └── other.md        # /my-plugin/other
+```
+
+The CLI auto-copies `plugins/my-plugin/commands/my-plugin/` → `.opencode/commands/my-plugin/` on install.
+
+Each command file needs valid frontmatter:
+
+```markdown
+---
+description: What this command does
+---
+
+Command body with $ARGUMENTS placeholder...
+```
 
 ## 📁 Repository Structure
 
@@ -137,7 +256,14 @@ marketplace/
 │   ├── collab-workflow/
 │   │   ├── plugin.json                # Agnostic manifest
 │   │   ├── agents/architecture-reviewer.md
-│   │   └── skills/collaborative-planning/SKILL.md
+│   │   ├── skills/collaborative-planning/SKILL.md
+│   │   └── commands/collab-workflow/  # Slash commands
+│   │       ├── index.md
+│   │       ├── plan.md
+│   │       ├── review.md
+│   │       ├── audit.md
+│   │       ├── context.md
+│   │       └── apply.md
 │   └── devkit-spec/
 │       ├── plugin.json                # Agnostic manifest
 │       ├── agents/
@@ -153,6 +279,22 @@ marketplace/
 │       │   ├── trace-docs/SKILL.md
 │       │   ├── adr-management/SKILL.md
 │       │   └── contract-testing/SKILL.md
+│       ├── commands/devkit-spec/      # Slash commands (14)
+│       │   ├── index.md
+│       │   ├── openapi.md
+│       │   ├── asyncapi.md
+│       │   ├── spec.md
+│       │   ├── plan.md
+│       │   ├── validate.md
+│       │   ├── adr.md
+│       │   ├── generate.md
+│       │   ├── test.md
+│       │   ├── contract.md
+│       │   ├── impact.md
+│       │   ├── trace.md
+│       │   ├── review.md
+│       │   ├── audit.md
+│       │   └── apply.md
 │       ├── templates/
 │       │   ├── specs/feature.md
 │       │   ├── specs/openapi.yaml
@@ -255,6 +397,26 @@ capabilities: [cap1, cap2]
   "capabilities": { "tools": [...] }
 }
 ```
+
+### OpenCode Slash Command (.md in `.opencode/commands/`)
+
+```markdown
+---
+description: Brief description shown in help
+agent: plan          # optional: agent mode (plan, code, etc.)
+model: anthropic/claude-sonnet-4  # optional: specific model
+subagent: my-subagent  # optional: delegate to subagent
+---
+
+Command body. Use $ARGUMENTS for user input.
+
+## Usage
+```bash
+/my-plugin/my-command arg1 arg2 --flag value
+```
+```
+
+**Important:** OpenCode only recognizes `description`, `agent`, `model`, `subagent` in frontmatter. Fields like `name`, `arguments`, `choices` are ignored and may cause issues.
 
 ## 🔄 Adding New Items
 
