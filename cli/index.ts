@@ -5,7 +5,7 @@
  */
 
 import { program } from 'commander';
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { listCommand } from './commands/list.js';
@@ -15,8 +15,22 @@ import { validateCommand } from './commands/validate.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-// Go up two levels: cli/dist -> cli -> package root (or cli -> package root in dev)
-const ROOT = resolve(__dirname, '..', '..');
+
+// Find package root by walking up from __dirname to find registry.json
+function findPackageRoot(startDir: string): string {
+  let current = startDir;
+  while (current !== resolve(current, '..')) {
+    if (existsSync(join(current, 'registry.json'))) {
+      return current;
+    }
+    current = resolve(current, '..');
+  }
+  // Fallback: assume standard structure
+  return resolve(__dirname, '..', '..');
+}
+
+
+const ROOT = findPackageRoot(__dirname);
 
 interface Registry {
   version: string;
@@ -91,7 +105,7 @@ program
   .description('Validate registry integrity and all entry manifests')
   .action(async () => {
     const registry = loadRegistry();
-    await validateCommand(registry);
+    await validateCommand(registry, ROOT);
   });
 
 program.parseAsync(process.argv).catch((err) => {

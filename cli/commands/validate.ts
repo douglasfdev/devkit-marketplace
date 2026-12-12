@@ -1,14 +1,9 @@
 import { Registry, RegistryEntry } from '../index.js';
 import { readFileSync, existsSync } from 'fs';
-import { join, resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join, resolve } from 'path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-// commands/ is one level deeper: cli/dist/commands -> cli/dist -> cli -> package root
-const ROOT = resolve(__dirname, '..', '..', '..');
-
-export async function validateCommand(registry: Registry): Promise<void> {
+export async function validateCommand(registry: Registry, root: string): Promise<void> {
+  const ROOT = root;
   console.log('\n🔍 Validating registry integrity...\n');
 
   let errors = 0;
