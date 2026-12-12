@@ -48,21 +48,21 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
     return;
   }
 
-  // Claude agents are installed as skills too
+  // Claude agents are installed in .claude/agents/ with AGENT.md
   if (type === 'agent') {
-    const skillPath = join(dest, '.claude', 'skills', name);
+    const agentPath = join(dest, '.claude', 'agents', name);
     const content = readFileSync(join(ROOT, entryPath), 'utf-8');
 
-    if (!existsSync(skillPath)) {
-      mkdirSync(skillPath, { recursive: true });
+    if (!existsSync(agentPath)) {
+      mkdirSync(agentPath, { recursive: true });
     }
 
-    const skillFile = join(skillPath, 'SKILL.md');
-    if (!options.dryRun && (options.force || !existsSync(skillFile))) {
-      writeFileSync(skillFile, content, 'utf-8');
-      console.log(`  📁 Created: ${skillPath}/SKILL.md`);
+    const agentFile = join(agentPath, 'AGENT.md');
+    if (!options.dryRun && (options.force || !existsSync(agentFile))) {
+      writeFileSync(agentFile, content, 'utf-8');
+      console.log(`  📁 Created: ${agentFile}`);
     } else if (options.dryRun) {
-      console.log(`  📁 Would create: ${skillPath}/SKILL.md`);
+      console.log(`  📁 Would create: ${agentFile}`);
     }
 
     return;

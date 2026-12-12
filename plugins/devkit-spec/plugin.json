@@ -7,6 +7,7 @@
   "license": "MIT",
   "repository": "https://github.com/douglasfdev/devkit-marketplace",
   "skills": [
+    "orchestrator",
     "spec-authoring",
     "spec-validation",
     "spec-to-code",

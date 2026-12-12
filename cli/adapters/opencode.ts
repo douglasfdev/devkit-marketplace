@@ -35,18 +35,18 @@ export async function installOpenCode(entry: RegistryEntry, dest: string, option
 
   if (type === 'agent') {
     const content = readFileSync(join(ROOT, entryPath), 'utf-8');
-    const skillPath = join(dest, '.opencode', 'skills', name);
+    const agentPath = join(dest, '.opencode', 'agents', name);
 
-    if (!existsSync(skillPath)) {
-      mkdirSync(skillPath, { recursive: true });
+    if (!existsSync(agentPath)) {
+      mkdirSync(agentPath, { recursive: true });
     }
 
-    const skillFile = join(skillPath, 'SKILL.md');
-    if (!options.dryRun && (options.force || !existsSync(skillFile))) {
-      writeFileSync(skillFile, content, 'utf-8');
-      console.log(`  📁 Created: ${skillFile}`);
+    const agentFile = join(agentPath, 'AGENT.md');
+    if (!options.dryRun && (options.force || !existsSync(agentFile))) {
+      writeFileSync(agentFile, content, 'utf-8');
+      console.log(`  📁 Created: ${agentFile}`);
     } else if (options.dryRun) {
-      console.log(`  📁 Would create: ${skillFile}`);
+      console.log(`  📁 Would create: ${agentFile}`);
     }
 
     return;

@@ -31,6 +31,7 @@
       "tags": ["sdd", "spec-driven", "openapi", "asyncapi", "contract-testing", "traceability", "adr", "compliance", "code-generation", "spec-validation"],
       "dependencies": {
         "skills": [
+          "orchestrator",
           "spec-authoring",
           "spec-validation",
           "spec-to-code",
@@ -145,6 +146,19 @@
       "triggers": ["spec", "specification", "contract", "api-design", "interface", "define"],
       "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
       "author": "AI Marketplace Team",
+      "license": "MIT"
+    },
+    "orchestrator": {
+      "name": "orchestrator",
+      "displayName": "DevKit Spec-Driven Development Orchestrator",
+      "description": "Entry point for the DevKit Spec-Driven Development toolkit. Routes requests to specialized skills and agents for spec authoring, validation, code generation, testing, ADR management, and more.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/orchestrator/SKILL.md",
+      "tags": ["sdd", "spec-driven", "openapi", "asyncapi", "contract-testing", "traceability", "adr", "compliance", "code-generation", "spec-validation", "orchestration"],
+      "triggers": ["devkit-spec", "sdd", "spec-driven", "adr", "architecture decision", "openapi", "asyncapi", "api spec", "spec", "validate spec", "lint spec", "generate code", "generate tests", "contract test", "pact", "impact analysis", "breaking change", "traceability", "rtm", "review spec", "architecture review"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
       "license": "MIT"
     },
     "spec-authoring": {
