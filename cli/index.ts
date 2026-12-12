@@ -99,7 +99,7 @@ program.parseAsync(process.argv).catch((err) => {
 });
 
 // Export types and adapters for external use
-export { Registry, RegistryEntry, InstallOptions, Adapter } from './types/index.js';
+export type { Registry, RegistryEntry, InstallOptions, Adapter } from './types/index.js';
 export { installClaude } from './adapters/claude.js';
 export { installCopilot } from './adapters/copilot.js';
 export { installOpenCode } from './adapters/opencode.js';

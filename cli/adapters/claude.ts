@@ -70,55 +70,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
   // Plugins are not directly supported in Claude, but we can create the files
   if (type === 'plugin') {
     console.log(`  ℹ️  Plugin ${name} is installed. Its skills and agents are available as standalone items.`);
-
-    // Install plugin's skills
-    if (entry.dependencies?.skills) {
-      for (const skillName of entry.dependencies.skills) {
-        const skillEntry = entryPath.startsWith('plugins') && entryPath.includes('/')
-          ? { ...entry, entryPath: join('plugins', skillName, 'SKILL.md') }
-          : null;
-
-        if (skillEntry) {
-          const skillContent = readFileSync(join(ROOT, skillEntry.entryPath), 'utf-8');
-          const skillDestPath = join(dest, '.claude', 'skills', skillName);
-          if (!existsSync(skillDestPath)) {
-            mkdirSync(skillDestPath, { recursive: true });
-          }
-          const skillFile = join(skillDestPath, 'SKILL.md');
-          if (!options.dryRun && (options.force || !existsSync(skillFile))) {
-            writeFileSync(skillFile, skillContent, 'utf-8');
-            console.log(`  📁 Created: ${skillFile}`);
-          } else if (options.dryRun) {
-            console.log(`  📁 Would create: ${skillFile}`);
-          }
-        }
-      }
-    }
-
-    // Install plugin's agents
-    if (entry.dependencies?.agents) {
-      for (const agentName of entry.dependencies.agents) {
-        const agentEntry = entryPath.startsWith('plugins') && entryPath.includes('/')
-          ? { ...entry, entryPath: join('plugins', 'agents', `${agentName}.md`) }
-          : null;
-
-        if (agentEntry) {
-          const agentContent = readFileSync(join(ROOT, agentEntry.entryPath), 'utf-8');
-          const agentDestPath = join(dest, '.claude', 'skills', agentName);
-          if (!existsSync(agentDestPath)) {
-            mkdirSync(agentDestPath, { recursive: true });
-          }
-          const agentFile = join(agentDestPath, 'SKILL.md');
-          if (!options.dryRun && (options.force || !existsSync(agentFile))) {
-            writeFileSync(agentFile, agentContent, 'utf-8');
-            console.log(`  📁 Created: ${agentFile}`);
-          } else if (options.dryRun) {
-            console.log(`  📁 Would create: ${agentFile}`);
-          }
-        }
-      }
-    }
-
+    // Dependencies are installed by install.ts via the registry
     return;
   }
 }

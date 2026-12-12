@@ -1,4 +1,4 @@
-import { Registry, RegistryEntry, installClaude, installCopilot, installOpenCode, installAgentsMd } from '../index.js';
+import { Registry, RegistryEntry, installClaude, installCopilot, installOpenCode, installAgentsMd, InstallOptions } from '../index.js';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync } from 'fs';
 import { join, resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
@@ -7,24 +7,12 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..', '..');
 
-const ADAPTERS: Record<string, Adapter> = {
+const ADAPTERS: Record<string, (entry: RegistryEntry, dest: string, options: InstallOptions) => Promise<void>> = {
   claude: installClaude,
   copilot: installCopilot,
   opencode: installOpenCode,
   'agents-md': installAgentsMd,
 };
-
-interface Adapter {
-  install: (entry: RegistryEntry, dest: string, options: InstallOptions) => Promise<void>;
-  uninstall?: (entry: RegistryEntry, dest: string) => Promise<void>;
-}
-
-interface InstallOptions {
-  force: boolean;
-  dryRun: boolean;
-  registry: Registry;
-  root: string;
-}
 
 export async function installCommand(
   registry: Registry,
@@ -85,17 +73,18 @@ export async function installCommand(
     // For plugins, install dependencies first
     if (entry.type === 'plugin' && entry.dependencies) {
       for (const [depType, deps] of Object.entries(entry.dependencies as Record<string, string[]>)) {
+        const depCategory = registry[depType as keyof Omit<Registry, 'version'>] as Record<string, RegistryEntry> | undefined;
         for (const dep of deps) {
-          const depEntry = registry[depType as keyof typeof registry][dep];
+          const depEntry = depCategory?.[dep];
           if (depEntry && depEntry.targets.includes(options.target)) {
             console.log(`  📦 Installing dependency: ${depType}:${dep}`);
-            await adapter.install(depEntry, dest, installOptions);
+            await adapter(depEntry, dest, installOptions);
           }
         }
       }
     }
 
-    await adapter.install(entry, dest, installOptions);
+    await adapter(entry, dest, installOptions);
     console.log(`\n✅ Successfully installed ${entry.name} for ${options.target}`);
   } catch (error) {
     console.error(`\n❌ Installation failed: ${error}`);

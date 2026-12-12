@@ -57,17 +57,17 @@ export async function installOpenCode(entry: RegistryEntry, dest: string, option
     const mcpConfig = JSON.parse(manifest);
 
     if (!options.dryRun) {
-      let existing: Record<string, unknown> = {};
+      let existing: { mcp?: { servers: Record<string, unknown> } } = {};
       if (existsSync(manifestPath)) {
         existing = JSON.parse(readFileSync(manifestPath, 'utf-8'));
       }
 
       if (!existing.mcp) existing.mcp = { servers: {} };
-      if (!(existing.mcp as Record<string, unknown>).servers) {
-        (existing.mcp as Record<string, unknown>).servers = {};
+      if (!existing.mcp.servers) {
+        existing.mcp.servers = {};
       }
 
-      (existing.mcp as Record<string, { servers: Record<string, unknown> }>).servers[name] = mcpConfig;
+      existing.mcp.servers[name] = mcpConfig;
 
       writeFileSync(manifestPath, JSON.stringify(existing, null, 2), 'utf-8');
     }

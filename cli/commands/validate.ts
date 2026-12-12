@@ -50,7 +50,7 @@ export async function validateCommand(registry: Registry): Promise<void> {
     // Validate required fields
     const requiredFields = ['name', 'displayName', 'description', 'version', 'type', 'entryPath', 'tags', 'targets'];
     for (const field of requiredFields) {
-      if (!entry[field as keyof RegistryEntry]) {
+      if (!(field in entry) || !entry[field as keyof typeof entry]) {
         console.error(`❌ [${entry.category}/${entry.name}] Missing required field: ${field}`);
         errors++;
       }
@@ -66,9 +66,10 @@ export async function validateCommand(registry: Registry): Promise<void> {
     if (entry.dependencies) {
       for (const [depType, deps] of Object.entries(entry.dependencies as Record<string, string[]>)) {
         const depCategory = depType === 'skills' ? 'skills' : depType === 'agents' ? 'agents' : depType === 'mcps' ? 'mcps' : null;
-        if (depCategory && registry[depCategory as keyof typeof registry]) {
+        if (depCategory) {
+          const categoryRegistry = registry[depCategory as keyof Omit<Registry, 'version'>] as Record<string, RegistryEntry> | undefined;
           for (const dep of deps) {
-            if (!registry[depCategory as keyof typeof registry][dep]) {
+            if (!categoryRegistry?.[dep]) {
               console.error(`❌ [${entry.category}/${entry.name}] Missing dependency: ${depType}:${dep}`);
               errors++;
             }
