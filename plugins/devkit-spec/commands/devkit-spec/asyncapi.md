@@ -1,20 +1,7 @@
 ---
-name: devkit-spec:asyncapi
 description: Create, edit, or validate AsyncAPI 3.0 specifications
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [create, edit, validate, apply]
-  - name: spec
-    description: Specification ID (e.g., SPEC-042)
-  - name: title
-    description: API title (for create)
-  - name: protocol
-    description: Messaging protocol
-    choices: [kafka, amqp, mqtt, websocket, http, redis]
-    default: kafka
 ---
+
 
 # /devkit-spec:asyncapi
 

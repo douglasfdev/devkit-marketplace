@@ -1,18 +1,7 @@
 ---
-name: collab-workflow:apply
 description: Apply reviewed collaborative workflow outcomes
-arguments:
-  - name: target
-    description: What to apply
-    required: true
-    choices: [plan, review, audit, all]
-  - name: topic
-    description: Planning topic
-  - name: spec
-    description: Specification ID
-  - name: path
-    description: Code path
 ---
+
 
 # /collab-workflow:apply
 

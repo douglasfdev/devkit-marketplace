@@ -1,25 +1,7 @@
 ---
-name: devkit-spec:impact
 description: Analyze specification change impact (breaking changes, migration)
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [analyze, migrate, apply]
-  - name: from
-    description: Base spec version (e.g., SPEC-042@v1)
-    required: true
-  - name: to
-    description: Target spec version (e.g., SPEC-042@v2)
-    required: true
-  - name: format
-    description: Output format
-    choices: [markdown, json, html]
-    default: markdown
-  - name: consumers
-    description: Check consumer impact (requires Pact Broker)
-    default: true
 ---
+
 
 # /devkit-spec:impact
 

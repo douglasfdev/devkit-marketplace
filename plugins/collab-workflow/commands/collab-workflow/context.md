@@ -1,22 +1,7 @@
 ---
-name: collab-workflow:context
 description: Git repository context via git-context MCP
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [history, blame, contributors, changes, hotspots, apply]
-  - name: path
-    description: File or directory path
-  - name: since
-    description: Time range (e.g., 30d, 6m, 1y)
-    default: 30d
-  - name: author
-    description: Filter by author
-  - name: limit
-    description: Max results
-    default: 20
 ---
+
 
 # /collab-workflow:context
 

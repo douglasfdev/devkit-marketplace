@@ -1,22 +1,7 @@
 ---
-name: collab-workflow:review
 description: Architecture review via architecture-reviewer agent
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [request, status, approve, reject, apply]
-  - name: type
-    description: Review type
-    choices: [architecture, code, design, security]
-    default: architecture
-  - name: spec
-    description: Specification ID
-  - name: path
-    description: Code path for code review
-  - name: reviewers
-    description: Comma-separated reviewers
 ---
+
 
 # /collab-workflow:review
 

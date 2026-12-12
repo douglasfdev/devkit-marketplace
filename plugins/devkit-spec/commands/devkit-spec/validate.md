@@ -1,25 +1,7 @@
 ---
-name: devkit-spec:validate
 description: Validate specifications against rulesets (Spectral + custom)
-arguments:
-  - name: spec
-    description: Specification file or ID
-    required: true
-  - name: ruleset
-    description: Rulesets to apply
-    choices: [extended, security, performance, all]
-    default: extended
-  - name: fail-on-warn
-    description: Exit with error on warnings
-    default: false
-  - name: format
-    description: Output format
-    choices: [text, json, sarif]
-    default: text
-  - name: apply
-    description: Save results to pipeline state
-    default: true
 ---
+
 
 # /devkit-spec:validate
 

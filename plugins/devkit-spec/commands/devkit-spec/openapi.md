@@ -1,24 +1,7 @@
 ---
-name: devkit-spec:openapi
 description: Create, edit, or validate OpenAPI 3.1 specifications
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [create, edit, validate, apply]
-  - name: spec
-    description: Specification ID (e.g., SPEC-042)
-  - name: title
-    description: API title (for create)
-  - name: format
-    description: Output format
-    choices: [yaml, json]
-    default: yaml
-  - name: template
-    description: Template to use
-    choices: [rest, graphql-wrapper, grpc-gateway]
-    default: rest
 ---
+
 
 # /devkit-spec:openapi
 

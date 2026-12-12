@@ -1,33 +1,7 @@
 ---
-name: devkit-spec:generate
 description: Generate type-safe code from approved specifications
-arguments:
-  - name: spec
-    description: Specification file or ID
-    required: true
-  - name: lang
-    description: Target languages
-    choices: [typescript, python, go, rust, java]
-    default: [typescript]
-  - name: output
-    description: Output directory (staging)
-    default: .devkit-spec/generated
-  - name: types
-    description: Generate TypeScript types
-    default: true
-  - name: client
-    description: Generate client SDK
-    default: true
-  - name: server
-    description: Generate server stubs
-    default: false
-  - name: validation
-    description: Generate validation middleware
-    default: true
-  - name: apply
-    description: Save to pipeline state (not final apply)
-    default: true
 ---
+
 
 # /devkit-spec:generate
 

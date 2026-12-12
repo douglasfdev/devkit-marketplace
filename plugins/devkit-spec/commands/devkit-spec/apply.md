@@ -1,16 +1,7 @@
 ---
-name: devkit-spec:apply
 description: Execute complete SDD pipeline after all gates pass
-arguments:
-  - name: spec
-    description: Specification ID to apply (e.g., SPEC-042)
-    required: true
-  - name: force
-    description: Skip gate checks (NOT RECOMMENDED - breaks governance)
-    default: false
-  - name: commit
-    description: Auto-commit with message (optional)
 ---
+
 
 # /devkit-spec:apply
 

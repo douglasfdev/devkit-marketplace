@@ -1,22 +1,7 @@
 ---
-name: devkit-spec:contract
 description: Consumer-driven contract testing with Pact
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [generate, verify, publish, can-i-deploy, apply]
-  - name: spec
-    description: Specification ID
-  - name: provider
-    description: Provider service name
-  - name: consumer
-    description: Consumer service name
-  - name: version
-    description: Consumer version
-  - name: broker
-    description: Pact Broker URL (or PACT_BROKER_URL env)
 ---
+
 
 # /devkit-spec:contract
 

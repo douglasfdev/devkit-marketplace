@@ -1,21 +1,7 @@
 ---
-name: devkit-spec:audit
 description: Compliance and traceability audits
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [traceability, compliance, full, apply]
-  - name: spec
-    description: Specification ID (optional, audits all if omitted)
-  - name: format
-    description: Output format
-    choices: [markdown, html, json]
-    default: markdown
-  - name: threshold
-    description: Coverage threshold (0-1)
-    default: 0.8
 ---
+
 
 # /devkit-spec:audit
 

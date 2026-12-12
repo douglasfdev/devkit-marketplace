@@ -1,29 +1,7 @@
 ---
-name: devkit-spec:adr
 description: Manage Architecture Decision Records (ADRs)
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [create, list, show, link, impact, approve, apply]
-  - name: id
-    description: ADR ID (e.g., ADR-012)
-  - name: title
-    description: ADR title (for create)
-  - name: spec
-    description: Related specification ID
-  - name: template
-    description: Template to use
-    choices: [standard, lightweight, security, data-model, technology-choice]
-    default: standard
-  - name: status
-    description: ADR status
-    choices: [proposed, under-review, accepted, rejected, deprecated, superseded]
-  - name: reviewers
-    description: Comma-separated reviewers for approval
-  - name: supersedes
-    description: ADR ID this supersedes
 ---
+
 
 # /devkit-spec:adr
 

@@ -1,21 +1,7 @@
 ---
-name: collab-workflow:plan
 description: Facilitate collaborative planning sessions
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [kickoff, requirements, design, retro, apply]
-  - name: topic
-    description: Planning topic
-  - name: participants
-    description: Comma-separated participants
-  - name: spec
-    description: Related specification ID
-  - name: duration
-    description: Session duration (minutes)
-    default: 60
 ---
+
 
 # /collab-workflow:plan
 

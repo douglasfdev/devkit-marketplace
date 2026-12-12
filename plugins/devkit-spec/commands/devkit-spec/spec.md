@@ -1,20 +1,7 @@
 ---
-name: devkit-spec:spec
 description: Create, edit, or validate feature specifications (Markdown + YAML frontmatter)
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [create, edit, validate, apply]
-  - name: spec
-    description: Specification ID (e.g., SPEC-042)
-  - name: title
-    description: Feature title (for create)
-  - name: type
-    description: Spec type
-    choices: [feature, technical, spike]
-    default: feature
 ---
+
 
 # /devkit-spec:spec
 

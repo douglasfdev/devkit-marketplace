@@ -1,17 +1,7 @@
 ---
-name: devkit-spec:plan
 description: Break specification into tasks with estimates and owners
-arguments:
-  - name: spec
-    description: Specification ID (e.g., SPEC-042)
-    required: true
-  - name: sprint
-    description: Target sprint capacity (story points)
-    default: 40
-  - name: apply
-    description: Save plan to pipeline state
-    default: true
 ---
+
 
 # /devkit-spec:plan
 

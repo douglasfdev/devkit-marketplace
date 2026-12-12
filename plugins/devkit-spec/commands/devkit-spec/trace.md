@@ -1,21 +1,7 @@
 ---
-name: devkit-spec:trace
 description: Generate traceability artifacts (RTM, coverage, compliance)
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [matrix, coverage, compliance, apply]
-  - name: spec
-    description: Specification ID
-  - name: format
-    description: Output format
-    choices: [markdown, html, pdf, json]
-    default: [markdown, html]
-  - name: output
-    description: Output directory
-    default: docs/traceability
 ---
+
 
 # /devkit-spec:trace
 

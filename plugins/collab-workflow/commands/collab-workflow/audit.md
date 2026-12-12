@@ -1,28 +1,7 @@
 ---
-name: collab-workflow:audit
 description: Code audit via code-auditor agent
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [run, status, report, apply]
-  - name: type
-    description: Audit type
-    choices: [security, performance, maintainability, compliance, full]
-    default: full
-  - name: path
-    description: Code path to audit
-  - name: include
-    description: File patterns to include
-    default: "**/*.ts,**/*.js,**/*.py,**/*.go"
-  - name: exclude
-    description: File patterns to exclude
-    default: "**/*.test.ts,**/node_modules/**,**/dist/**"
-  - name: severity
-    description: Minimum severity
-    choices: [low, medium, high, critical]
-    default: medium
 ---
+
 
 # /collab-workflow:audit
 

@@ -1,25 +1,7 @@
 ---
-name: devkit-spec:test
 description: Generate tests from specifications
-arguments:
-  - name: spec
-    description: Specification file or ID
-    required: true
-  - name: framework
-    description: Test frameworks
-    choices: [pact, vitest, jest, pytest, schemathesis, testify]
-    default: [pact, vitest]
-  - name: type
-    description: Test types to generate
-    choices: [contract, property, integration, chaos, all]
-    default: [contract, property]
-  - name: output
-    description: Output directory (staging)
-    default: .devkit-spec/tests
-  - name: apply
-    description: Save to pipeline state
-    default: true
 ---
+
 
 # /devkit-spec:test
 

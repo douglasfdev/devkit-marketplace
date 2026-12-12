@@ -1,22 +1,7 @@
 ---
-name: devkit-spec:review
 description: Architectural review and approval workflow
-arguments:
-  - name: action
-    description: Action to perform
-    required: true
-    choices: [request, status, approve, reject, detailed, apply]
-  - name: spec
-    description: Specification ID
-  - name: reviewers
-    description: Comma-separated reviewers
-  - name: type
-    description: Review type
-    choices: [architectural, detailed, security, performance]
-    default: architectural
-  - name: comment
-    description: Review comment
 ---
+
 
 # /devkit-spec:review
 
