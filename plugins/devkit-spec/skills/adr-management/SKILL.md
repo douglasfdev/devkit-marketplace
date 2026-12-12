@@ -31,6 +31,34 @@ license: MIT
 
 # Architecture Decision Record Management Skill
 
+## Pipeline Gate Enforcement
+
+**Gate 4: ADRs Accepted** — This skill owns Gate 4. **Requires Gates 1-3 passed** (spec authored, tasks defined, governance validated).
+
+Before creating/managing ADRs, this skill checks:
+- Gate 1: Spec has `status: approved`
+- Gate 2: Tasks defined in `.devkit-spec/tasks-{SPEC}.json`
+- Gate 3: Validation passed (`.devkit-spec/validation-{SPEC}.json` exists, no errors)
+
+If any gate missing: **BLOCKS** with message listing exactly which gates to complete.
+
+After ADR creation, this skill:
+- Creates ADR in `.devkit-spec/adrs/draft-ADR-XXX.md` (staging)
+- Links ADR to spec via `relatedAdrs` in spec frontmatter
+- Records gate 4 as "started" in `.devkit-spec/pipeline-state-{SPEC}.json`
+- Enables next gate: `/devkit-spec/generate` (Gate 5) **only after ADR approved**
+
+```bash
+# User invokes
+/devkit-spec/adr create "Idempotency keys" --spec SPEC-042
+
+# Skill checks pipeline-state.json:
+#   gate 1: { status: "passed" } ✓
+#   gate 2: { status: "passed" } ✓
+#   gate 3: { status: "passed" } ✓
+# If any missing → BLOCKS with specific commands
+```
+
 ## Purpose
 Captures, manages, and links architectural decisions to specifications. Ensures decisions are documented, reviewable, and traceable to the requirements they affect.
 

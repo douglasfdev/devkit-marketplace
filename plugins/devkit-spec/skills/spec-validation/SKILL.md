@@ -32,7 +32,27 @@ license: MIT
 
 # Specification Validation Skill
 
-## Purpose
+## Pipeline Gate Enforcement
+
+**Gate 3: Governance** — This skill owns Gate 3. **Requires Gate 1 passed** (spec authored with `status: approved`).
+
+Before validating, this skill checks:
+- Spec exists and has `status: approved` in frontmatter (Gate 1 passed)
+- If Gate 1 not passed: **BLOCKS** with message: "Run `/devkit-spec/openapi` or `/devkit-spec/spec` first to create and approve the spec"
+
+After successful validation, this skill:
+- Records gate 3 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json` with rulesets used
+- Enables next gate: `/devkit-spec/adr` (Gate 4)
+
+```bash
+# User invokes
+/devkit-spec/validate SPEC-042 --ruleset extended,security
+
+# Skill checks pipeline-state.json:
+#   gate 1: { status: "passed", spec: "SPEC-042.md" } ✓
+#   gate 2: { status: "passed", ... } ✓ (plan must be done too)
+# If gate 1 or 2 missing → BLOCKS with specific command to run
+```
 Ensures specifications meet quality standards before implementation. Runs multiple validation layers: structural, semantic, style, security, and custom organizational rules.
 
 ## Validation Layers

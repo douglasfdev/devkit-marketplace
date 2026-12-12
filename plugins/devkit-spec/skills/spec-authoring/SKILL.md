@@ -34,6 +34,27 @@ license: MIT
 
 # Specification Authoring Skill
 
+## Pipeline Gate Enforcement
+
+**Gate 1: Spec Authored** — This skill owns Gate 1. It can run at any time (no prerequisite).
+
+Before creating/editing specs, this skill checks:
+- No specific prerequisite for Gate 1 (entry point of pipeline)
+
+After successful spec creation, this skill:
+- Sets `status: draft` in spec frontmatter
+- Records gate 1 as "started" in `.devkit-spec/pipeline-state-{SPEC}.json`
+- Enables next gate: `/devkit-spec/plan` (Gate 2)
+
+```bash
+# User invokes
+/devkit-spec/openapi create "Payment API" --spec SPEC-042
+
+# Skill verifies: no prerequisites needed for Gate 1
+# Skill creates spec with status: draft
+# Skill updates pipeline-state.json gate 1 → started
+```
+
 ## Purpose
 Enables structured, consistent specification authoring using templates and best practices. Supports multiple specification formats and ensures all required sections are present.
 

@@ -52,6 +52,53 @@ license: MIT
 
 # DevKit Spec-Driven Development Orchestrator
 
+## Pipeline Gate Enforcement (CRITICAL)
+
+**THIS IS A GATED PIPELINE. EACH SKILL MUST CHECK PREREQUISITES AND BLOCK IF NOT MET.**
+
+The DevKit Spec pipeline has **9 sequential gates**. Each skill owns one gate and **MUST verify all previous gates passed before executing**.
+
+```
+GATE 1 → GATE 2 → GATE 3 → GATE 4 → GATE 5 → GATE 6 → GATE 7 → GATE 8 → GATE 9 → APPLY
+  │        │        │        │        │        │        │        │        │
+  ▼        ▼        ▼        ▼        ▼        ▼        ▼        ▼        ▼
+spec-   plan     validate  adr      generate  test    contract  trace    review
+author                       mgmt     code                   testing
+```
+
+### Gate Requirements
+
+| Gate | Owner Skill | Command | Prerequisites |
+|------|-------------|---------|---------------|
+| 1 | `spec-authoring` | `/devkit-spec/openapi\|spec` | None (entry point) |
+| 2 | `collaborative-planning` | `/devkit-spec/plan` | Gate 1 passed |
+| 3 | `spec-validation` | `/devkit-spec/validate` | Gates 1-2 passed |
+| 4 | `adr-management` | `/devkit-spec/adr` | Gates 1-3 passed |
+| 5 | `spec-to-code` | `/devkit-spec/generate` | Gates 1-4 passed |
+| 6 | `spec-test-generation` | `/devkit-spec/test` | Gates 1-5 passed |
+| 7 | `contract-testing` | `/devkit-spec/contract` | Gates 1-6 passed |
+| 8 | `trace-docs` | `/devkit-spec/trace` | Gates 1-7 passed |
+| 9 | `spec-architect` (agent) | `/devkit-spec/review` | Gates 1-8 passed |
+| **FINAL** | **Orchestrator** | `/devkit-spec/apply` | **ALL 9 gates passed** |
+
+### Enforcement Rule for ALL Skills
+
+**BEFORE EXECUTING, EVERY SKILL MUST:**
+1. Read `.devkit-spec/pipeline-state-{SPEC}.json`
+2. Verify ALL prerequisite gates have `status: "passed"`
+3. If ANY prerequisite missing → **BLOCK** and tell user exact command to run
+4. Only proceed if all prerequisites met
+
+### Orchestrator Behavior
+
+When user says "create a rust hello world repo" or similar high-level request:
+- **DO NOT** execute the full pipeline
+- **DO NOT** create code, run cargo, etc.
+- **ROUTE** to `spec-authoring` for Gate 1 only
+- Tell user: "Created spec SPEC-XXX. Next: run `/devkit-spec/plan SPEC-XXX`"
+
+The user must explicitly run each gate command. The pipeline only executes fully at `/devkit-spec/apply`.
+
 ## Purpose
 This is the main entry point for the DevKit Spec-Driven Development toolkit. It receives high-level requests and routes them to the appropriate specialized skills and agents.
 

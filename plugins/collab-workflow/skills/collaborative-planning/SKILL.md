@@ -34,6 +34,31 @@ license: MIT
 
 # Collaborative Planning Skill
 
+## Pipeline Gate Enforcement
+
+**Gate 2: Tasks Defined** — This skill owns Gate 2. **Requires Gate 1 passed** (spec authored with `status: approved`).
+
+Before creating task breakdown, this skill checks:
+- Gate 1: Spec exists and has `status: approved` in frontmatter
+
+If Gate 1 missing: **BLOCKS** with message: "Run `/devkit-spec/openapi` or `/devkit-spec/spec` first to create and approve the spec"
+
+After successful planning, this skill:
+- Creates `.devkit-spec/tasks-{SPEC}.json` with tasks, estimates, owners, dependencies
+- Records gate 2 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json`
+- Enables next gate: `/devkit-spec/validate` (Gate 3)
+
+```bash
+# User invokes
+/collab-workflow/plan kickoff --topic "Payment Refunds" --spec SPEC-042
+# or
+/devkit-spec/plan SPEC-042
+
+# Skill checks pipeline-state.json:
+#   gate 1: { status: "passed", spec: "SPEC-042.md" } ✓
+# If gate 1 missing → BLOCKS: "Create spec first with /devkit-spec/spec"
+```
+
 ## Purpose
 This skill enables structured, inclusive planning sessions that transform vague ideas into concrete, actionable specifications. It works with any stakeholder group and produces artifacts that feed directly into implementation.
 

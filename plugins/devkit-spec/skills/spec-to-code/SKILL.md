@@ -35,7 +35,34 @@ license: MIT
 
 # Specification to Code Generation Skill
 
-## Purpose
+## Pipeline Gate Enforcement
+
+**Gate 5: Code Generated** — This skill owns Gate 5. **Requires Gates 1-4 passed** (spec authored, tasks defined, governance validated, ADRs accepted).
+
+Before generating code, this skill checks:
+- Gate 1: Spec has `status: approved`
+- Gate 2: Tasks defined in `.devkit-spec/tasks-{SPEC}.json`
+- Gate 3: Validation passed (`.devkit-spec/validation-{SPEC}.json` exists, no errors)
+- Gate 4: Required ADRs have `status: accepted` (checked via spec frontmatter `relatedAdrs`)
+
+If any gate missing: **BLOCKS** with message listing exactly which gates to complete.
+
+After successful generation, this skill:
+- Outputs code to `.devkit-spec/generated/` (staging area)
+- Records gate 5 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json` with file count, reviewedBy
+- Enables next gate: `/devkit-spec/test` (Gate 6)
+
+```bash
+# User invokes
+/devkit-spec/generate SPEC-042 --lang typescript,python
+
+# Skill checks pipeline-state.json:
+#   gate 1: { status: "passed" } ✓
+#   gate 2: { status: "passed", taskCount: 12 } ✓
+#   gate 3: { status: "passed", rulesets: [...] } ✓
+#   gate 4: { status: "passed", adrs: ["ADR-012"] } ✓
+# If any missing → BLOCKS with specific commands
+```
 Transforms approved specifications into production-ready code artifacts. Ensures implementation matches specification exactly through generated types, validators, and contracts.
 
 ## Supported Generators

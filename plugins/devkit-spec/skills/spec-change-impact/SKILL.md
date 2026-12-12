@@ -33,6 +33,29 @@ license: MIT
 
 # Specification Change Impact Analysis Skill
 
+## Pipeline Gate Enforcement
+
+**Independent Analysis Tool** — This skill does not own a pipeline gate but **respects pipeline state**.
+
+Before analyzing impact, this skill checks:
+- Spec files exist for both versions being compared
+- If analyzing a spec in progress: reads pipeline state to understand current gate status
+- Does NOT block other gates — can run anytime for analysis
+
+After analysis, this skill:
+- Outputs breaking change report, migration guide
+- Does NOT modify pipeline state (informational only)
+- Can be used before Gate 3 (validation) to preview impact of proposed changes
+
+```bash
+# User invokes
+/devkit-spec/impact analyze --from SPEC-042@v1 --to SPEC-042@v2
+
+# Skill checks: both spec versions exist
+# Skill runs analysis regardless of pipeline state
+# Output includes: breaking changes, consumer impact, migration guide
+```
+
 ## Purpose
 Provides comprehensive analysis of specification changes, detecting breaking changes, assessing consumer impact, generating migration guides, and managing deprecation lifecycles.
 

@@ -33,7 +33,32 @@ license: MIT
 
 # Contract Testing Skill
 
-## Purpose
+## Pipeline Gate Enforcement
+
+**Gate 7: Contracts Verified** — This skill owns Gate 7. **Requires Gates 1-6 passed** (spec authored, tasks, governance, ADRs, code generated, tests generated).
+
+Before verifying/publishing contracts, this skill checks:
+- Gate 1-4: Spec approved, tasks, validation, ADRs accepted
+- Gate 5: Code generated in `.devkit-spec/generated/`
+- Gate 6: Tests generated in `.devkit-spec/tests/` (contract tests present)
+
+If any gate missing: **BLOCKS** with message listing exactly which gates to complete.
+
+After successful verification, this skill:
+- Verifies provider against consumer contracts
+- Publishes to Pact Broker (if configured)
+- Records gate 7 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json`
+- Enables next gate: `/devkit-spec/trace` (Gate 8)
+
+```bash
+# User invokes
+/devkit-spec/contract verify --provider payment-service
+
+# Skill checks pipeline-state.json:
+#   gate 1-5: all passed ✓
+#   gate 6: { status: "passed", testFiles: 18 } ✓
+# If gate 6 missing → BLOCKS: "Run /devkit-spec/test first"
+```
 Implements consumer-driven contract testing (CDCT) to ensure service compatibility. Manages the full lifecycle: contract generation, provider verification, broker publishing, and compatibility matrix.
 
 ## Contract Testing Architecture

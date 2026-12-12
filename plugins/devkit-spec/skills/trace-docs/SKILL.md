@@ -39,7 +39,33 @@ license: MIT
 
 # Traceability Documentation Skill (devkit-spec:trace / devkit-spec:doc)
 
-## Purpose
+## Pipeline Gate Enforcement
+
+**Gate 8: Traceability Complete** — This skill owns Gate 8. **Requires Gates 1-7 passed** (spec authored, tasks, governance, ADRs, code, tests, contracts).
+
+Before generating traceability artifacts, this skill checks:
+- Gate 1-4: Spec approved, tasks, validation, ADRs
+- Gate 5: Code generated in `.devkit-spec/generated/`
+- Gate 6: Tests generated in `.devkit-spec/tests/`
+- Gate 7: Contracts verified (`.devkit-spec/tests/contract/` verified)
+
+If any gate missing: **BLOCKS** with message listing exactly which gates to complete.
+
+After successful generation, this skill:
+- Generates RTM, coverage mapping, compliance report in `.devkit-spec/trace/`
+- Outputs to `docs/traceability/` on apply
+- Records gate 8 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json` with coverage %
+- Enables next gate: `/devkit-spec/review` (Gate 9)
+
+```bash
+# User invokes
+/devkit-spec/trace SPEC-042
+
+# Skill checks pipeline-state.json:
+#   gate 1-7: all passed ✓
+# If gate 7 missing → BLOCKS: "Run /devkit-spec/contract verify first"
+# Coverage threshold check: must meet minimum (default 80%)
+```
 Creates and maintains end-to-end traceability from business requirements through specifications, implementation, tests, and deployment. Produces living documentation that stays in sync with code.
 
 ## Core Concept: The Traceability Chain

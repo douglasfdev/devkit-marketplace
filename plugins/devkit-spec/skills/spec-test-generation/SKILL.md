@@ -33,7 +33,30 @@ license: MIT
 
 # Specification Test Generation Skill
 
-## Purpose
+## Pipeline Gate Enforcement
+
+**Gate 6: Tests Generated** — This skill owns Gate 6. **Requires Gates 1-5 passed** (spec authored, tasks defined, governance validated, ADRs accepted, code generated).
+
+Before generating tests, this skill checks:
+- Gate 1-4: Same as code generation (spec approved, tasks, validation, ADRs)
+- Gate 5: Code generated and reviewed (`.devkit-spec/generated/` exists, reviewedBy set)
+
+If any gate missing: **BLOCKS** with message listing exactly which gates to complete.
+
+After successful generation, this skill:
+- Outputs tests to `.devkit-spec/tests/` (staging area: contract/, property/, integration/, chaos/)
+- Records gate 6 as "passed" in `.devkit-spec/pipeline-state-{SPEC}.json` with test counts, reviewedBy
+- Enables next gate: `/devkit-spec/contract` (Gate 7)
+
+```bash
+# User invokes
+/devkit-spec/test SPEC-042 --type all --framework pact,vitest
+
+# Skill checks pipeline-state.json:
+#   gate 1-4: all passed ✓
+#   gate 5: { status: "passed", reviewedBy: "@dev1" } ✓
+# If gate 5 missing → BLOCKS: "Run /devkit-spec/generate first and review code"
+```
 Automatically generates comprehensive test suites from specifications, ensuring implementation conformance through contract testing, property-based testing, and scenario-based testing.
 
 ## Test Types Generated
