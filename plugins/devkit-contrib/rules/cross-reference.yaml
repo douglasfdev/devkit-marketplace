@@ -1,0 +1,159 @@
+# Cross-Reference Validation Rules
+# Validates references between components and registry synchronization
+
+rules:
+  # Plugin → Skills
+  - id: plugin-skills-exist
+    name: Plugin Skills Exist
+    description: All skills listed in plugin.json must exist on filesystem
+    severity: error
+    type: crossref
+    source: plugin
+    target: skill
+    check: |
+      for skill in plugin.skills:
+        if not exists("plugins/{plugin.name}/skills/{skill}/SKILL.md") and not exists("skills/{skill}/SKILL.md"):
+          error("Plugin {plugin.name} references skill '{skill}' which does not exist")
+
+  # Plugin → Agents
+  - id: plugin-agents-exist
+    name: Plugin Agents Exist
+    description: All agents listed in plugin.json must exist on filesystem
+    severity: error
+    type: crossref
+    source: plugin
+    target: agent
+    check: |
+      for agent in plugin.agents:
+        if not exists("plugins/{plugin.name}/agents/{agent}.md") and not exists("agents/{agent}.md"):
+          error("Plugin {plugin.name} references agent '{agent}' which does not exist")
+
+  # Plugin → MCPs
+  - id: plugin-mcps-exist
+    name: Plugin MCPs Exist
+    description: All MCPs listed in plugin.json must exist on filesystem
+    severity: error
+    type: crossref
+    source: plugin
+    target: mcp
+    check: |
+      for mcp in plugin.mcps:
+        if not exists("mcps/{mcp}.json"):
+          error("Plugin {plugin.name} references MCP '{mcp}' which does not exist")
+
+  # Registry Sync - Skills
+  - id: registry-skills-sync
+    name: Registry Skills Synchronized
+    description: All skills on filesystem must be in registry.json
+    severity: error
+    type: registry
+    target: skill
+    check: |
+      for skill in all_skills():
+        if skill.name not in registry.skills:
+          error("Skill '{skill.name}' exists on filesystem but not in registry.json")
+      for reg_skill in registry.skills:
+        if not exists("plugins/*/skills/{reg_skill}/SKILL.md") and not exists("skills/{reg_skill}/SKILL.md"):
+          error("Registry lists skill '{reg_skill}' but not found on filesystem")
+
+  # Registry Sync - Agents
+  - id: registry-agents-sync
+    name: Registry Agents Synchronized
+    description: All agents on filesystem must be in registry.json
+    severity: error
+    type: registry
+    target: agent
+    check: |
+      for agent in all_agents():
+        if agent.name not in registry.agents:
+          error("Agent '{agent.name}' exists on filesystem but not in registry.json")
+      for reg_agent in registry.agents:
+        if not exists("plugins/*/agents/{reg_agent}.md") and not exists("agents/{reg_agent}.md"):
+          error("Registry lists agent '{reg_agent}' but not found on filesystem")
+
+  # Registry Sync - Plugins
+  - id: registry-plugins-sync
+    name: Registry Plugins Synchronized
+    description: All plugins on filesystem must be in registry.json
+    severity: error
+    type: registry
+    target: plugin
+    check: |
+      for plugin in all_plugins():
+        if plugin.name not in registry.plugins:
+          error("Plugin '{plugin.name}' exists on filesystem but not in registry.json")
+      for reg_plugin in registry.plugins:
+        if not exists("plugins/{reg_plugin}/plugin.json"):
+          error("Registry lists plugin '{reg_plugin}' but not found on filesystem")
+
+  # Registry Sync - MCPs
+  - id: registry-mcps-sync
+    name: Registry MCPs Synchronized
+    description: All MCPs on filesystem must be in registry.json
+    severity: error
+    type: registry
+    target: mcp
+    check: |
+      for mcp in all_mcps():
+        if mcp.name not in registry.mcps:
+          error("MCP '{mcp.name}' exists on filesystem but not in registry.json")
+      for reg_mcp in registry.mcps:
+        if not exists("mcps/{reg_mcp}.json"):
+          error("Registry lists MCP '{reg_mcp}' but not found on filesystem")
+
+  # Duplicate Names
+  - id: duplicate-names
+    name: No Duplicate Names Across Types
+    description: No two components of any type should share the same name
+    severity: error
+    type: uniqueness
+    check: |
+      all_names = {}
+      for skill in all_skills(): all_names[skill.name] = "skill"
+      for agent in all_agents(): all_names[agent.name] = "agent"
+      for plugin in all_plugins(): all_names[plugin.name] = "plugin"
+      for mcp in all_mcps(): all_names[mcp.name] = "mcp"
+      
+      for name, type in all_names:
+        if count(name) > 1:
+          error("Duplicate name '{name}' found across types")
+
+  # Circular Dependencies
+  - id: circular-deps
+    name: No Circular Dependencies
+    description: Plugin config should not create circular dependencies
+    severity: warning
+    type: graph
+    check: |
+      # Build dependency graph from plugin.config
+      graph = {}
+      for plugin in all_plugins():
+        for skill, config in plugin.config.skills:
+          if "dependsOn" in config:
+            add_edge(graph, skill, config.dependsOn)
+      
+      cycles = find_cycles(graph)
+      for cycle in cycles:
+        warn("Circular dependency detected: {' -> '.join(cycle)}")
+
+  # Version Consistency
+  - id: version-consistency
+    name: Version Consistency
+    description: Versions in manifests should match registry
+    severity: warning
+    type: version
+    check: |
+      for skill in all_skills():
+        reg_version = registry.skills[skill.name].version
+        if skill.version != reg_version:
+          warn("Skill {skill.name}: manifest version {skill.version} != registry version {reg_version}")
+      
+      for agent in all_agents():
+        reg_version = registry.agents[agent.name].version
+        if agent.version != reg_version:
+          warn("Agent {agent.name}: manifest version {agent.version} != registry version {reg_version}")
+      
+      for plugin in all_plugins():
+        reg_version = registry.plugins[plugin.name].version
+        if plugin.version != reg_version:
+          warn("Plugin {plugin.name}: manifest version {plugin.version} != registry version {reg_version}")

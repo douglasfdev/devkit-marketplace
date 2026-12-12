@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/plugin.v1.json",
+  "name": "devkit-contrib",
+  "version": "1.0.0",
+  "description": "Contributor toolkit for DevKit Marketplace. Provides end-to-end contribution workflow: authoring skills/agents/plugins/MCPs, validation against marketplace standards, testing, review automation, and release management.",
+  "author": "DevKit Team",
+  "license": "MIT",
+  "repository": "https://github.com/douglasfdev/devkit-marketplace",
+  "skills": [
+    "contrib-orchestrator",
+    "contrib-authoring",
+    "contrib-validation",
+    "contrib-testing",
+    "contrib-release"
+  ],
+  "agents": [
+    "contrib-reviewer",
+    "contrib-maintainer"
+  ],
+  "mcps": [
+    "git-context"
+  ],
+  "config": {
+    "contrib-authoring": {
+      "templateDir": "templates",
+      "supportedTypes": ["skill", "agent", "plugin", "mcp"],
+      "requireTests": true,
+      "requireDocumentation": true,
+      "namingConvention": "kebab-case"
+    },
+    "contrib-validation": {
+      "rulesets": ["marketplace-structure", "manifest-completeness", "cross-reference", "license-check"],
+      "failOnWarnings": true,
+      "customRules": "./rules/*.yaml",
+      "registrySync": true
+    },
+    "contrib-testing": {
+      "frameworks": {
+        "typescript": ["vitest"],
+        "cli": ["bats", "shellcheck"]
+      },
+      "outputDir": "tests/contrib",
+      "includeIntegrationTests": true,
+      "includeContractTests": false,
+      "dryRunSupported": true
+    },
+    "contrib-release": {
+      "versioningStrategy": "semver",
+      "changelogFormat": "keepachangelog",
+      "autoTag": true,
+      "publishTargets": ["github", "npm"],
+      "requireApproval": true
+    },
+    "contrib-reviewer": {
+      "reviewCriteria": ["structure", "manifests", "tests", "documentation", "compatibility", "security"],
+      "autoApproveThreshold": 0.95,
+      "requireHumanReview": ["breaking-changes", "new-plugin-type", "schema-changes"]
+    },
+    "contrib-maintainer": {
+      "releaseChecklist": ["tests-pass", "docs-updated", "registry-synced", "changelog", "version-bump"],
+      "branchStrategy": "trunk-based",
+      "mergeStrategy": "squash"
+    }
+  }
+}

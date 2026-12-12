@@ -1,0 +1,89 @@
+---
+name: {{name}}
+displayName: {{displayName}}
+description: {{description}}
+version: {{version}}
+type: agent
+tags:
+{{#each tags}}
+  - {{this}}
+{{/each}}
+triggers:
+{{#each triggers}}
+  - {{this}}
+{{/each}}
+targets:
+  - claude
+  - copilot
+  - opencode
+  - cursor
+  - windsurf
+  - codex
+  - agents-md
+capabilities:
+{{#each capabilities}}
+  - {{this}}
+{{/each}}
+author: {{author}}
+license: {{license}}
+---
+
+# {{displayName}}
+
+## Purpose
+{{description}}
+
+## Capabilities
+
+| Capability | Description |
+|------------|-------------|
+{{#each capabilities}}
+| `{{this}}` | {{#if (lookup ../capabilityDescriptions this)}}{{lookup ../capabilityDescriptions this}}{{else}}Description for {{this}}{{/if}} |
+{{/each}}
+
+## Workflow
+
+### Phase 1: {{phaseName}}
+{{phaseDescription}}
+
+### Phase 2: {{phaseName}}
+{{phaseDescription}}
+
+### Phase 3: {{phaseName}}
+{{phaseDescription}}
+
+## Decision Framework
+
+### {{frameworkName}}
+| Criterion | Weight | Threshold |
+|-----------|--------|-----------|
+| {{criterion}} | {{weight}} | {{threshold}} |
+
+## Invocation Examples
+
+### {{exampleTitle}}
+```
+> "{{examplePrompt}}"
+```
+
+### {{exampleTitle}}
+```
+> "{{examplePrompt}}"
+```
+
+## Configuration
+
+```json
+{
+  "{{configKey}}": {
+    "{{option}}": "{{value}}"
+  }
+}
+```
+
+## Integration
+
+- Delegates to `{{skillName}}` for {{purpose}}
+- Consults `{{otherAgent}}` for {{purpose}}
+- Uses `{{mcpName}}` for {{purpose}}
+- Escalates to human {{role}} for {{purpose}}

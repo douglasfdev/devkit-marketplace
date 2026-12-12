@@ -1,0 +1,186 @@
+# Manifest Completeness Validation Rules
+# Validates all required fields in manifests (SKILL.md, AGENT.md, plugin.json, mcp.json)
+
+rules:
+  # Skill Frontmatter
+  - id: skill-frontmatter
+    name: Skill Frontmatter Completeness
+    description: All required SKILL.md frontmatter fields present
+    severity: error
+    type: frontmatter
+    target: skill
+    required_fields:
+      - name
+      - displayName
+      - description
+      - version
+      - type
+      - tags
+      - triggers
+      - targets
+      - author
+      - license
+    checks:
+      - field: type
+        equals: "skill"
+      - field: version
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+        message: "Version must follow semver (x.y.z)"
+      - field: description
+        min_length: 20
+        max_length: 500
+      - field: tags
+        min_items: 3
+      - field: triggers
+        min_items: 3
+      - field: targets
+        min_items: 3
+        contains_any: ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"]
+      - field: license
+        allowed: ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"]
+
+  # Agent Frontmatter
+  - id: agent-frontmatter
+    name: Agent Frontmatter Completeness
+    description: All required AGENT.md frontmatter fields present
+    severity: error
+    type: frontmatter
+    target: agent
+    required_fields:
+      - name
+      - displayName
+      - description
+      - version
+      - type
+      - tags
+      - triggers
+      - targets
+      - capabilities
+      - author
+      - license
+    checks:
+      - field: type
+        equals: "agent"
+      - field: version
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      - field: description
+        min_length: 20
+        max_length: 500
+      - field: tags
+        min_items: 3
+      - field: triggers
+        min_items: 3
+      - field: capabilities
+        min_items: 2
+      - field: targets
+        min_items: 3
+      - field: license
+        allowed: ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"]
+
+  # Plugin Manifest
+  - id: plugin-manifest
+    name: Plugin Manifest Completeness
+    description: All required plugin.json fields present
+    severity: error
+    type: json
+    target: plugin
+    required_fields:
+      - name
+      - version
+      - description
+      - author
+      - license
+      - repository
+      - skills
+      - agents
+      - mcps
+      - config
+    checks:
+      - field: version
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      - field: skills
+        type: array
+        min_items: 1
+      - field: agents
+        type: array
+      - field: mcps
+        type: array
+      - field: config
+        type: object
+      - field: license
+        allowed: ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"]
+
+  # MCP Manifest
+  - id: mcp-manifest
+    name: MCP Manifest Completeness
+    description: All required mcp.json fields present
+    severity: error
+    type: json
+    target: mcp
+    required_fields:
+      - name
+      - version
+      - description
+      - command
+      - args
+      - env
+      - capabilities
+      - author
+      - license
+    checks:
+      - field: version
+        pattern: "^\\d+\\.\\d+\\.\\d+$"
+      - field: command
+        type: string
+        min_length: 1
+      - field: args
+        type: array
+        min_items: 1
+      - field: capabilities
+        type: object
+        has_keys: ["tools"]
+      - field: license
+        allowed: ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC"]
+
+  # Version Format
+  - id: version-format
+    name: Semantic Version Format
+    description: All versions must follow semver (x.y.z)
+    severity: error
+    type: pattern
+    applies_to: ["skill", "agent", "plugin", "mcp"]
+    field: version
+    pattern: "^\\d+\\.\\d+\\.\\d+(-(alpha|beta|rc)\\.\\d+)?$"
+
+  # License Valid
+  - id: license-valid
+    name: Valid SPDX License
+    description: License must be valid SPDX identifier
+    severity: error
+    type: enum
+    applies_to: ["skill", "agent", "plugin", "mcp"]
+    field: license
+    allowed: ["MIT", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC", "MPL-2.0"]
+
+  # Name Convention
+  - id: name-convention
+    name: Kebab-case Naming
+    description: All names must use kebab-case
+    severity: error
+    type: pattern
+    applies_to: ["skill", "agent", "plugin", "mcp"]
+    field: name
+    pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+
+  # Description Quality
+  - id: description-quality
+    name: Meaningful Description
+    description: Description should be meaningful and specific
+    severity: warning
+    type: content
+    applies_to: ["skill", "agent", "plugin", "mcp"]
+    field: description
+    checks:
+      - min_length: 30
+      - not_contains: ["TODO", "FIXME", "placeholder", "example"]
+      - not_generic: true

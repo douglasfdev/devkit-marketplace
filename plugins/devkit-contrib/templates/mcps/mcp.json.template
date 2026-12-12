@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/mcp.v1.json",
+  "name": "{{name}}",
+  "version": "{{version}}",
+  "description": "{{description}}",
+  "command": "{{command}}",
+  "args": [
+{{#each args}}
+    "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+  ],
+  "env": {
+{{#each env}}
+    "{{@key}}": "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+  },
+  "capabilities": {
+    "tools": [
+{{#each capabilities.tools}}
+      "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+    ],
+    "resources": [
+{{#each capabilities.resources}}
+      "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+    ],
+    "prompts": [
+{{#each capabilities.prompts}}
+      "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+    ]
+  },
+  "author": "{{author}}",
+  "license": "{{license}}"
+}

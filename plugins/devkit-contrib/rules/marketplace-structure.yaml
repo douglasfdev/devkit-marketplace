@@ -1,0 +1,107 @@
+# Marketplace Structure Validation Rules
+# Validates directory structure and file organization for contributions
+
+rules:
+  # Skill Structure
+  - id: skill-structure
+    name: Skill Directory Structure
+    description: Skill must have SKILL.md in correct location
+    severity: error
+    type: filesystem
+    check: |
+      if type == "skill" and not exists("plugins/*/skills/{name}/SKILL.md") and not exists("skills/{name}/SKILL.md"):
+        error("Skill {name} missing SKILL.md in expected location")
+
+  - id: skill-templates-dir
+    name: Skill Templates Directory
+    description: Skill should have templates/ directory
+    severity: warning
+    type: filesystem
+    check: |
+      if type == "skill" and not exists("plugins/*/skills/{name}/templates/") and not exists("skills/{name}/templates/"):
+        warn("Skill {name} missing templates/ directory")
+
+  # Agent Structure
+  - id: agent-structure
+    name: Agent File Location
+    description: Agent .md must be in correct location (flat for opencode)
+    severity: error
+    type: filesystem
+    check: |
+      if type == "agent" and not exists("plugins/*/agents/{name}.md") and not exists("agents/{name}.md"):
+        error("Agent {name} missing .md file in expected location")
+
+  # Plugin Structure
+  - id: plugin-structure
+    name: Plugin Manifest Location
+    description: Plugin must have plugin.json at root
+    severity: error
+    type: filesystem
+    check: |
+      if type == "plugin" and not exists("plugins/{name}/plugin.json"):
+        error("Plugin {name} missing plugin.json at root")
+
+  - id: plugin-skills-dir
+    name: Plugin Skills Directory
+    description: Plugin skills must be in skills/ subdirectory
+    severity: error
+    type: filesystem
+    check: |
+      if type == "plugin":
+        for skill in plugin.skills:
+          if not exists("plugins/{name}/skills/{skill}/SKILL.md"):
+            error("Plugin {name} references skill {skill} but not found at plugins/{name}/skills/{skill}/SKILL.md")
+
+  - id: plugin-agents-dir
+    name: Plugin Agents Directory
+    description: Plugin agents must be in agents/ subdirectory
+    severity: error
+    type: filesystem
+    check: |
+      if type == "plugin":
+        for agent in plugin.agents:
+          if not exists("plugins/{name}/agents/{agent}.md"):
+            error("Plugin {name} references agent {agent} but not found at plugins/{name}/agents/{agent}.md")
+
+  # MCP Structure
+  - id: mcp-structure
+    name: MCP Definition Location
+    description: MCP must have .json in mcps/ directory
+    severity: error
+    type: filesystem
+    check: |
+      if type == "mcp" and not exists("mcps/{name}.json"):
+        error("MCP {name} missing definition at mcps/{name}.json")
+
+  # Commands Structure
+  - id: command-structure
+    name: Slash Commands Location
+    description: Commands must be in commands/{plugin-name}/
+    severity: warning
+    type: filesystem
+    check: |
+      if type == "plugin" and plugin.commands and not exists("plugins/{name}/commands/{name}/"):
+        warn("Plugin {name} has commands but missing commands/{name}/ directory")
+
+  # Templates Structure
+  - id: template-structure
+    name: Templates Directory Structure
+    description: Templates should be organized by type in templates/
+    severity: info
+    type: filesystem
+    check: |
+      if exists("templates/"):
+        for dir in list_dir("templates/"):
+          if dir not in ["skills", "agents", "plugins", "mcps", "pr", "specs", "adr"]:
+            info("Unusual template directory: templates/{dir}")
+
+  # No Orphaned Files
+  - id: no-orphaned-files
+    name: No Orphaned Files
+    description: No temporary or orphaned files in contribution
+    severity: warning
+    type: filesystem
+    check: |
+      for file in all_files():
+        if file.name matches "*.tmp" or file.name matches "*.bak" or file.name matches "*.swp" or file.name == ".DS_Store":
+          warn("Orphaned file found: {file.path}")

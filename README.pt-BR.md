@@ -1,5 +1,5 @@
 # Devkit-Marketplace
-
+![Marketplace](assets/Hub%20Neon%20do%20DevKit%20Marketplace.png)
 > **Marketplace agnóstico** para skills, agents, plugins e servidores MCP de IA. Funciona com Claude Code, GitHub Copilot, OpenCode, Cursor, Windsurf, Codex CLI e qualquer ferramenta que leia `AGENTS.md`.
 
 ## 🎯 Filosofia
@@ -17,19 +17,25 @@
 
 ## 📦 O Que Tem Dentro
 
-### Plugins (2)
+### Plugins (3)
 | Nome | Descrição | Skills | Agents | MCPs |
 |------|-----------|--------|--------|------|
 | `collab-workflow` | Workflow colaborativo de ponta a ponta com revisão de arquitetura, planejamento e auditoria de código | collaborative-planning | architecture-reviewer | git-context |
 | `devkit-spec` | Toolkit completo de Spec-Driven Development baseado nos princípios OpenSpec | spec-authoring, spec-validation, spec-to-code, spec-test-generation, spec-change-impact, trace-docs, adr-management, contract-testing | spec-architect, spec-reviewer, traceability-auditor | git-context |
+| `devkit-contrib` | Toolkit de contribuição para o DevKit Marketplace. Pipeline completo de contribuição: criação, validação, testes, revisão, release e publicação para skills, agents, plugins e MCPs | contrib-orchestrator, contrib-authoring, contrib-validation, contrib-testing, contrib-release | contrib-reviewer, contrib-maintainer | git-context |
 
 > **Nota para usuários do OpenCode:** Ao instalar o plugin `devkit-spec` para OpenCode, instale também o agent `pipeline-enforcer` para forçar o pipeline de 9 portas antes do `/devkit-spec/apply`:
 > ```bash
 > npx github:douglasfdev/devkit-marketplace install plugin:devkit-spec --target=opencode --dest=.
 > npx github:douglasfdev/devkit-marketplace install agent:pipeline-enforcer --target=opencode --dest=.
 > ```
+>
+> **Nota para Contribuidores:** Para contribuir com este marketplace, instale o plugin `devkit-contrib` que fornece o pipeline completo de 6 portas para contribuições:
+> ```bash
+> npx github:douglasfdev/devkit-marketplace install plugin:devkit-contrib --target=opencode --dest=.
+> ```
 
-### Agents (6)
+### Agents (8)
 | Nome | Tipo | Descrição | Origem |
 |------|------|-----------|--------|
 | `code-auditor` | Standalone | Auditoria abrangente de código: segurança, performance, manutenibilidade, compliance | `agents/` |
@@ -37,6 +43,9 @@
 | `spec-architect` | Plugin | Revisão arquitetural de specs, aprovação de ADRs, análise de viabilidade | `plugins/devkit-spec` |
 | `spec-reviewer` | Plugin | Revisões linha a linha de specs, validação de checklist, gestão de workflow | `plugins/devkit-spec` |
 | `traceability-auditor` | Plugin | Auditoria de compliance de traceabilidade, análise de gaps, preparação para auditoria | `plugins/devkit-spec` |
+| `pipeline-enforcer` | Standalone | Força pipeline de 9 portas SDD, bloqueia implementação prematura (apenas OpenCode) | `agents/` |
+| `contrib-reviewer` | Plugin | Revisão abrangente de contribuições: estrutura, manifests, testes, docs, compatibilidade, segurança | `plugins/devkit-contrib` |
+| `contrib-maintainer` | Plugin | Orientação de maintainer: processo de release, estratégia de merge, governança, onboarding | `plugins/devkit-contrib` |
 
 ### Skills (10)
 | Nome | Tipo | Descrição | Origem |

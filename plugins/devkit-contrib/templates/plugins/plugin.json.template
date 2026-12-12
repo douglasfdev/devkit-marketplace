@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/plugin.v1.json",
+  "name": "{{name}}",
+  "version": "{{version}}",
+  "description": "{{description}}",
+  "author": "{{author}}",
+  "license": "{{license}}",
+  "repository": "https://github.com/douglasfdev/devkit-marketplace",
+  "skills": [
+{{#each skills}}
+    "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+  ],
+  "agents": [
+{{#each agents}}
+    "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+  ],
+  "mcps": [
+{{#each mcps}}
+    "{{this}}"{{#unless @last}},{{/unless}}
+{{/each}}
+  ],
+  "config": {
+{{#each skills}}
+    "{{this}}": {
+      "templateDir": "templates/{{this}}",
+      "requireApproval": true
+    }{{#unless @last}},{{/unless}}
+{{/each}}
+  }
+}

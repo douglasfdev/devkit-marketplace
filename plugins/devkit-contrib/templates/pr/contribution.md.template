@@ -1,0 +1,79 @@
+# Contribution: {{displayName}} ({{type}})
+
+## Summary
+{{description}}
+
+## Type
+- [ ] Skill
+- [ ] Agent
+- [ ] Plugin
+- [ ] MCP
+
+## Changes
+- {{change1}}
+- {{change2}}
+- {{change3}}
+
+## Pipeline Gates Status
+
+| Gate | Command | Status |
+|------|---------|--------|
+| 1. Author | `/devkit-contrib/create` | ✅ PASSED |
+| 2. Validate | `/devkit-contrib/validate` | ✅ PASSED |
+| 3. Test | `/devkit-contrib/test` | ✅ PASSED |
+| 4. Review | `/devkit-contrib/review` | ✅ PASSED |
+| 5. Release | `/devkit-contrib/release` | ✅ PASSED |
+| **Final** | **`/devkit-contrib/publish`** | **🟢 READY** |
+
+## Contribution ID
+`CONTRIB-XXX`
+
+## Version
+`{{version}}` ({{bumpType}})
+
+## Testing Performed
+- [ ] Dry-run install: claude
+- [ ] Dry-run install: copilot
+- [ ] Dry-run install: opencode
+- [ ] Dry-run install: agents-md
+- [ ] Manifest validation
+- [ ] Cross-reference integrity
+- [ ] CLI commands (list, info, validate, install)
+
+## Documentation
+- [ ] SKILL.md / AGENT.md / plugin.json / mcp.json complete
+- [ ] README updated (if applicable)
+- [ ] CHANGELOG.md entry added
+- [ ] Invocation examples provided
+- [ ] Configuration options documented
+
+## Compatibility
+- [ ] No breaking changes (or MAJOR version bump)
+- [ ] All declared targets work
+- [ ] Dependencies compatible
+- [ ] Registry.json synchronized
+
+## Security
+- [ ] No hardcoded secrets
+- [ ] Env vars use interpolation (`${VAR}`)
+- [ ] Input validation in generated code
+- [ ] Dependencies vulnerability-free
+
+## Checklist
+- [ ] All pipeline gates PASSED
+- [ ] Review approved by @reviewer
+- [ ] Release prepared with version bump
+- [ ] CHANGELOG.md follows Keep a Changelog
+- [ ] License headers present (MIT)
+- [ ] Contributor credited
+
+## Screenshots / Demo
+<!-- Add screenshots or demo links if applicable -->
+
+## Additional Notes
+<!-- Any additional context for reviewers -->
+
+---
+
+**Reviewer:** @maintainer
+**Contributor:** @{{author}}

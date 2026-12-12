@@ -1,0 +1,89 @@
+---
+name: {{name}}
+displayName: {{displayName}}
+description: {{description}}
+version: {{version}}
+type: skill
+tags:
+{{#each tags}}
+  - {{this}}
+{{/each}}
+triggers:
+{{#each triggers}}
+  - {{this}}
+{{/each}}
+targets:
+  - claude
+  - copilot
+  - opencode
+  - cursor
+  - windsurf
+  - codex
+  - agents-md
+author: {{author}}
+license: {{license}}
+---
+
+# {{displayName}}
+
+## Purpose
+{{description}}
+
+## Pipeline Gate (if applicable)
+
+**Gate X: {{gateName}}** — {{gateDescription}}
+
+### Prerequisites
+- Gate X-1 must be PASSED
+
+### On Success
+- Pipeline state updated: Gate X → PASSED
+- Next: Run `/devkit-contrib/...`
+
+## Features
+
+### Feature 1: {{featureName}}
+{{featureDescription}}
+
+### Feature 2: {{featureName}}
+{{featureDescription}}
+
+## Invocation Examples
+
+### Example 1: {{exampleTitle}}
+```
+> {{exampleCommand}}
+→ Routes to: {{routedSkill}}
+```
+
+### Example 2: {{exampleTitle}}
+```
+> {{exampleCommand}}
+→ Routes to: {{routedSkill}}
+```
+
+## Configuration
+
+```json
+{
+  "{{configKey}}": {
+    "{{option}}": "{{value}}"
+  }
+}
+```
+
+## Integration Points
+
+### With Skills
+- Delegates to `{{skillName}}` for {{purpose}}
+
+### With Agents
+- Consults `{{agentName}}` for {{purpose}}
+
+### With MCPs
+- Uses `{{mcpName}}` for {{purpose}}
+
+## Delegation
+- Delegates to `{{skillName}}` for {{purpose}}
+- Consults `{{agentName}}` for {{purpose}}
+- Uses `{{mcpName}}` for {{purpose}}
