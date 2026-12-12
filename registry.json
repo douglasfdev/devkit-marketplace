@@ -1,7 +1,7 @@
 {
   "$schema": "https://ai-marketplace.dev/schema/registry.v1.json",
-  "version": "1.1.0",
-  "generatedAt": "2026-12-12T10:45:00.000Z",
+  "version": "1.2.0",
+  "generatedAt": "2026-12-12T15:10:00.000Z",
   "plugins": {
     "collab-workflow": {
       "name": "collab-workflow",
@@ -117,6 +117,19 @@
       "tags": ["audit", "traceability", "compliance", "gap-analysis", "rtm", "sdd"],
       "capabilities": ["traceability-audit", "compliance-reporting", "gap-analysis", "evidence-collection", "audit-readiness"],
       "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "pipeline-enforcer": {
+      "name": "pipeline-enforcer",
+      "displayName": "Pipeline Enforcer Agent",
+      "description": "Enforces the 9-gate Spec-Driven Development pipeline. Routes requests to correct gate, blocks premature implementation, ensures sequential execution. Entry point for all DevKit Spec workflows.",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "agents/pipeline-enforcer/AGENT.md",
+      "tags": ["sdd", "pipeline", "enforcement", "gate", "orchestration"],
+      "capabilities": ["pipeline-enforcement", "gate-routing", "state-management"],
+      "targets": ["opencode"],
       "author": "DevKit Team",
       "license": "MIT"
     }
