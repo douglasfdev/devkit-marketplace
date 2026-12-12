@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DevKit Marketplace - Provider-agnostic marketplace for AI skills, agents, plugins, and MCP servers">
+  <title>DevKit Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-elevated: #12121a;
+      --bg-card: #1a1a24;
+      --fg: #e8e8ed;
+      --fg-muted: #8b8ba3;
+      --accent: #00d4aa;
+      --accent-glow: rgba(0, 212, 170, 0.4);
+      --accent-dim: rgba(0, 212, 170, 0.1);
+      --border: #2a2a3a;
+      --card-border: #333344;
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.3);
+      --orange: #f97316;
+      --blue: #3b82f6;
+      --red: #ef4444;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Background glow effects */
+    .bg-glow {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-dim) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(168, 85, 247, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 10% 50%, rgba(59, 130, 246, 0.06) 0%, transparent 60%),
+        var(--bg);
+    }
+
+    .grid-pattern {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(0, 212, 170, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 170, 0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Header */
+    header {
+      padding: 32px 0 24px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 15, 0.8);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--fg);
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .logo-icon svg { width: 24px; height: 24px; }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      padding: 10px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--fg-muted);
+      font-weight: 500;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--fg);
+      background: var(--bg-card);
+      border-color: var(--border);
+    }
+
+    .nav-link.active { color: var(--accent); border-color: var(--accent); }
+
+    .lang-toggle {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--fg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 100px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(0, 212, 170, 0.3);
+      color: var(--accent);
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.9); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 50%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--fg-muted);
+      max-width: 700px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #00b894 100%);
+      color: var(--bg);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-github {
+      background: var(--bg-card);
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-github:hover {
+      border-color: var(--purple);
+      color: var(--purple);
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      padding: 32px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 24px;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+
+    .stat:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+
+    /* Sections */
+    section { padding: 64px 0; }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--fg-muted);
+      font-size: 1.125rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    .card-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .card-type.plugin { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
+    .card-type.skill { background: rgba(0, 212, 170, 0.15); color: var(--accent); }
+    .card-type.agent { background: rgba(249, 115, 22, 0.15); color: var(--orange); }
+    .card-type.mcp { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+
+    .card h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      color: var(--fg-muted);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      color: var(--fg-muted);
+      font-weight: 500;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-source {
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .card-link:hover { color: var(--purple); }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg);
+      font-weight: 600;
+      color: var(--fg);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: rgba(0, 212, 170, 0.03); }
+
+    .code {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    /* Install Section */
+    .install-section {
+      background: linear-gradient(135deg, rgba(0, 212, 170, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);
+      border: 1px solid rgba(0, 212, 170, 0.2);
+      border-radius: 20px;
+      padding: 48px;
+      margin: 48px 0;
+    }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .install-card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .install-card h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-card pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .install-card code {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .feature {
+      display: flex;
+      gap: 16px;
+      padding: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+
+    .feature:hover { border-color: var(--accent); }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .feature-icon svg { width: 24px; height: 24px; }
+
+    .feature-content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .feature-content p {
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+
+    /* Contributing Section */
+    .contributing-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+
+    .step {
+      position: relative;
+      padding: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    .step::before {
+      content: attr(data-step);
+      position: absolute;
+      top: -14px;
+      left: 24px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .step h4 { font-size: 1rem; font-weight: 600; margin-bottom: 10px; }
+    .step p { color: var(--fg-muted); font-size: 0.9rem; margin-bottom: 16px; }
+
+    .step-code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Language Toggle Banner */
+    .lang-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 32px;
+    }
+
+    .lang-banner a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .lang-banner a:hover { background: var(--accent-dim); }
+
+    /* Footer */
+    footer {
+      padding: 48px 0 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .footer-links a {
+      color: var(--fg-muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-copyright {
+      color: var(--fg-muted);
+      font-size: 0.875rem;
+    }
+
+    /* Mobile Menu */
+    .menu-toggle { display: none; }
+
+    @media (max-width: 768px) {
+      .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: rgba(10, 10, 15, 0.95); backdrop-filter: blur(20px); padding: 16px; flex-direction: column; border-bottom: 1px solid var(--border); }
+      .nav.open { display: flex; }
+      .menu-toggle { display: block; background: none; border: none; color: var(--fg); cursor: pointer; padding: 8px; }
+      .lang-toggle { margin-left: auto; }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="grid-pattern"></div>
+
+  <header>
+    <div class="container header-content">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            <line x1="10" y1="10" x2="14" y2="10"/>
+            <line x1="10" y1="14" x2="14" y2="14"/>
+          </svg>
+        </div>
+        <span class="logo-text">DevKit Marketplace</span>
+      </a>
+
+      <button class="menu-toggle" aria-label="Toggle menu" onclick="toggleMenu()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+
+      <nav class="nav" id="nav">
+        <a href="#plugins" class="nav-link">Plugins</a>
+        <a href="#agents" class="nav-link">Agents</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#mcps" class="nav-link">MCPs</a>
+        <a href="#install" class="nav-link">Install</a>
+        <a href="#contributing" class="nav-link">Contributing</a>
+      </nav>
+
+      <button class="lang-toggle" onclick="toggleLanguage()">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-badge font-mono">v1.3.0 · 3 Plugins · 8 Agents · 15 Skills · 1 MCP</div>
+      <h1 id="hero-title">Provider-Agnostic AI Marketplace</h1>
+      <p>One repository. Zero vendor lock-in. Skills, agents, plugins &amp; MCP servers that work with Claude Code, GitHub Copilot, OpenCode, Cursor, Windsurf, Codex CLI, and any tool reading <code class="font-mono">AGENTS.md</code>.</p>
+      <div class="hero-actions">
+        <a href="#install" class="btn btn-primary">Get Started</a>
+        <a href="https://github.com/douglasfdev/devkit-marketplace" target="_blank" rel="noopener" class="btn btn-github">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-bar" aria-label="Marketplace statistics">
+      <div class="container stats-grid">
+        <div class="stat">
+          <div class="stat-value font-mono" id="stat-plugins">3</div>
+          <div class="stat-label">Plugins</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value font-mono" id="stat-agents">8</div>
+          <div class="stat-label">Agents</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value font-mono" id="stat-skills">15</div>
+          <div class="stat-label">Skills</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value font-mono" id="stat-mcps">1</div>
+          <div class="stat-label">MCPs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Language Banner -->
+    <div class="lang-banner" id="lang-banner" style="display: none;">
+      <span style="color: var(--fg-muted);">Also available in:</span>
+      <a href="README.pt-BR.md" id="lang-link">Português (BR)</a>
+    </div>
+
+    <!-- Plugins -->
+    <section id="plugins" aria-labelledby="plugins-title">
+      <div class="section-header">
+        <span class="section-tag">Plugins</span>
+        <h2 class="section-title" id="plugins-title">Marketplace Plugins</h2>
+        <p class="section-desc">Complete toolkits bundling skills, agents, MCPs, and slash commands for specific domains.</p>
+      </div>
+      <div class="cards-grid" id="plugins-grid"></div>
+    </section>
+
+    <!-- Agents -->
+    <section id="agents" aria-labelledby="agents-title">
+      <div class="section-header">
+        <span class="section-tag">Agents</span>
+        <h2 class="section-title" id="agents-title">AI Agents</h2>
+        <p class="section-desc">Specialized AI agents for code auditing, architecture review, specification validation, and marketplace governance.</p>
+      </div>
+      <div class="cards-grid" id="agents-grid"></div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" aria-labelledby="skills-title">
+      <div class="section-header">
+        <span class="section-tag">Skills</span>
+        <h2 class="section-title" id="skills-title">AI Skills</h2>
+        <p class="section-desc">Reusable, composable skills for spec authoring, validation, code generation, testing, and contribution workflows.</p>
+      </div>
+      <div class="cards-grid" id="skills-grid"></div>
+    </section>
+
+    <!-- MCPs -->
+    <section id="mcps" aria-labelledby="mcps-title">
+      <div class="section-header">
+        <span class="section-tag">MCPs</span>
+        <h2 class="section-title" id="mcps-title">MCP Servers</h2>
+        <p class="section-desc">Model Context Protocol servers providing repository context, APIs, and external integrations.</p>
+      </div>
+      <div class="cards-grid" id="mcps-grid"></div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" aria-labelledby="install-title">
+      <div class="section-header">
+        <span class="section-tag">Quick Start</span>
+        <h2 class="section-title" id="install-title">Install in Seconds</h2>
+        <p class="section-desc">No installation needed. Run directly with npx or bunx from any directory.</p>
+      </div>
+
+      <div class="install-section">
+        <h3 style="text-align: center; font-size: 1.5rem; margin-bottom: 8px;">Run the CLI</h3>
+        <p style="text-align: center; color: var(--fg-muted); max-width: 600px; margin: 0 auto;">Use <code class="font-mono">npx</code> or <code class="font-mono">bunx</code> to run directly from GitHub — no <code class="font-mono">npm install</code> required.</p>
+
+        <div class="install-grid">
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg> List All Items</h4>
+            <pre><code class="font-mono"># All items
+npx github:douglasfdev/devkit-marketplace list
+
+# Filter by type
+npx github:douglasfdev/devkit-marketplace list --type skill
+npx github:douglasfdev/devkit-marketplace list --type agent
+npx github:douglasfdev/devkit-marketplace list --type plugin
+npx github:douglasfdev/devkit-marketplace list --type mcp
+
+# Filter by target
+npx github:douglasfdev/devkit-marketplace list --target opencode</code></pre>
+          </div>
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Get Details</h4>
+            <pre><code class="font-mono"># Plugin details
+npx github:douglasfdev/devkit-marketplace info plugin:devkit-spec
+npx github:douglasfdev/devkit-marketplace info plugin:devkit-contrib
+
+# Skill details
+npx github:douglasfdev/devkit-marketplace info skill:spec-authoring
+npx github:douglasfdev/devkit-marketplace info skill:contrib-authoring
+
+# Agent details
+npx github:douglasfdev/devkit-marketplace info agent:spec-architect
+npx github:douglasfdev/devkit-marketplace info agent:contrib-reviewer</code></pre>
+          </div>
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Install for Your Provider</h4>
+            <pre><code class="font-mono"># DevKit Spec (SDD toolkit)
+npx github:douglasfdev/devkit-marketplace install plugin:devkit-spec --target=opencode --dest=.
+
+# Required for OpenCode: pipeline enforcer
+npx github:douglasfdev/devkit-marketplace install agent:pipeline-enforcer --target=opencode --dest=.
+
+# DevKit Contrib (contribution toolkit)
+npx github:douglasfdev/devkit-marketplace install plugin:devkit-contrib --target=opencode --dest=.
+
+# Use current directory
+npx github:douglasfdev/devkit-marketplace install skill:spec-first --target=opencode --dest=.</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div class="feature-content">
+            <h4>Zero Install</h4>
+            <p>Run instantly with npx/bunx — no local dependencies, no node_modules bloat.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div class="feature-content">
+            <h4>Multi-Provider</h4>
+            <p>Same source, different targets: Claude, Copilot, OpenCode, Cursor, Windsurf, Codex, AGENTS.md.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="feature-content">
+            <h4>Pipeline Enforced</h4>
+            <p>Gated workflows prevent premature implementation — SpecKit-style enforcement built in.</p>
+          </div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></div>
+          <div class="feature-content">
+            <h4>Single Source of Truth</h4>
+            <p>All manifests in one repo — registry.json is the canonical catalog, synced via CI.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contributing -->
+    <section id="contributing" aria-labelledby="contributing-title">
+      <div class="section-header">
+        <span class="section-tag">Contribute</span>
+        <h2 class="section-title" id="contributing-title">Contribute to the Marketplace</h2>
+        <p class="section-desc">Add your own skills, agents, plugins, or MCPs. The <code class="font-mono">devkit-contrib</code> plugin provides a complete 6-gate contribution pipeline.</p>
+      </div>
+
+      <div class="install-section">
+        <h3 style="text-align: center; font-size: 1.5rem; margin-bottom: 8px;">Contribution Pipeline</h3>
+        <p style="text-align: center; color: var(--fg-muted); max-width: 600px; margin: 0 auto;">Every contribution passes through 6 sequential gates — no skipping, no shortcuts.</p>
+
+        <div class="contributing-steps">
+          <div class="step" data-step="1">
+            <h4>Author</h4>
+            <p>Scaffold your contribution with proper structure, manifests, and templates.</p>
+            <div class="step-code font-mono">/devkit-contrib/create skill "my-skill" --description "Does amazing things"</div>
+          </div>
+          <div class="step" data-step="2">
+            <h4>Validate</h4>
+            <p>Check structure, manifest completeness, cross-references, and registry sync.</p>
+            <div class="step-code font-mono">/devkit-contrib/validate CONTRIB-042</div>
+          </div>
+          <div class="step" data-step="3">
+            <h4>Test</h4>
+            <p>Dry-run install for all providers, manifest validation, CLI command tests.</p>
+            <div class="step-code font-mono">/devkit-contrib/test CONTRIB-042 --full</div>
+          </div>
+          <div class="step" data-step="4">
+            <h4>Review</h4>
+            <p>Detailed review by contrib-reviewer agent: structure, tests, docs, security, compatibility.</p>
+            <div class="step-code font-mono">/devkit-contrib/review CONTRIB-042</div>
+          </div>
+          <div class="step" data-step="5">
+            <h4>Release</h4>
+            <p>Version bump, changelog generation, release checklist verification.</p>
+            <div class="step-code font-mono">/devkit-contrib/release CONTRIB-042 --version minor</div>
+          </div>
+          <div class="step" data-step="6">
+            <h4>Publish</h4>
+            <p>Final gate — only executes if ALL 5 previous gates passed. Guides merge &amp; tag push.</p>
+            <div class="step-code font-mono">/devkit-contrib/publish CONTRIB-042</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 48px;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 24px; text-align: center;">Quick Start for Contributors</h3>
+        <div class="install-grid">
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> 1. Install Contrib Toolkit</h4>
+            <pre><code class="font-mono">npx github:douglasfdev/devkit-marketplace install plugin:devkit-contrib --target=opencode --dest=.</code></pre>
+          </div>
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M3 12h18"/><path d="M17 21v-6"/></svg> 2. Create Your Contribution</h4>
+            <pre><code class="font-mono"># Create a skill
+/devkit-contrib/create skill "my-skill" --description "Does X" --tags "tag1,tag2"
+
+# Create an agent
+/devkit-contrib/create agent "my-agent" --description "Reviews Y" --capabilities "review,audit"
+
+# Create a plugin
+/devkit-contrib/create plugin "my-plugin" --skills "skill1,skill2" --agents "agent1"
+
+# Create an MCP
+/devkit-contrib/create mcp "my-mcp" --command "npx" --args "-y,@pkg/server"</code></pre>
+          </div>
+          <div class="install-card">
+            <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> 3. Run Pipeline Gates</h4>
+            <pre><code class="font-mono"># 1. Validate
+/devkit-contrib/validate CONTRIB-XXX
+
+# 2. Test
+/devkit-contrib/test CONTRIB-XXX --full
+
+# 3. Review
+/devkit-contrib/review CONTRIB-XXX
+
+# 4. Release
+/devkit-contrib/release CONTRIB-XXX --version minor
+
+# 5. Publish (final gate)
+/devkit-contrib/publish CONTRIB-XXX</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 48px; padding: 32px; background: var(--bg-card); border: 1px solid var(--card-border); border-radius: 16px;">
+        <h3 style="font-size: 1.25rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Contribution Guidelines
+        </h3>
+        <ul style="color: var(--fg-muted); line-height: 2; max-width: 800px; margin: 0 auto; text-align: left;">
+          <li><strong>Follow the pipeline:</strong> All 6 gates must pass. The orchestrator blocks premature execution.</li>
+          <li><strong>Use the scaffolder:</strong> <code class="font-mono">/devkit-contrib/create</code> ensures correct structure, naming, and manifests.</li>
+          <li><strong>Write tests:</strong> Contributions must pass dry-run install for all 4+ targets.</li>
+          <li><strong>Document everything:</strong> SKILL.md/AGENT.md frontmatter, invocation examples, config options.</li>
+          <li><strong>No breaking changes without MAJOR:</strong> Follow semver. Document migrations in CHANGELOG.</li>
+          <li><strong>MIT license:</strong> All contributions must use MIT (marketplace standard).</li>
+          <li><strong>Sync registry.json:</strong> The release gate verifies registry synchronization.</li>
+          <li><strong>PR template:</strong> Use the provided PR template (<code class="font-mono">templates/pr/contribution.md.template</code>).</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="https://github.com/douglasfdev/devkit-marketplace" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/douglasfdev/devkit-marketplace/issues" target="_blank" rel="noopener">Issues</a>
+        <a href="https://github.com/douglasfdev/devkit-marketplace/discussions" target="_blank" rel="noopener">Discussions</a>
+        <a href="https://github.com/douglasfdev/devkit-marketplace/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+      <p class="footer-copyright">DevKit Marketplace · Provider-agnostic AI marketplace · Built with <span style="color: var(--accent);">❤</span> for the community</p>
+    </div>
+  </footer>
+
+  <script>
+    // Data loaded from registry.json (embedded at build time)
+    const registryData = {
+      plugins: [
+        {
+          "name": "collab-workflow",
+          "displayName": "Collaborative Development Workflow",
+          "description": "End-to-end plugin for collaborative software development with architecture review, planning, and code auditing",
+          "version": "1.0.0",
+          "tags": ["collaboration", "workflow", "architecture", "planning", "code-review"],
+          "dependencies": { "skills": ["collaborative-planning"], "agents": ["architecture-reviewer"], "mcps": ["git-context"] },
+          "entryPath": "plugins/collab-workflow/plugin.json"
+        },
+        {
+          "name": "devkit-spec",
+          "displayName": "DevKit Spec-Driven Development Toolkit",
+          "description": "Complete Spec-Driven Development toolkit based on OpenSpec principles. Provides end-to-end SDD workflow: spec authoring, validation, code generation, test generation, change impact analysis, traceability documentation, ADR management, and contract testing.",
+          "version": "1.0.0",
+          "tags": ["sdd", "spec-driven", "openapi", "asyncapi", "contract-testing", "traceability", "adr", "compliance", "code-generation", "spec-validation"],
+          "dependencies": { "skills": ["orchestrator", "spec-authoring", "spec-validation", "spec-to-code", "spec-test-generation", "spec-change-impact", "trace-docs", "adr-management", "contract-testing"], "agents": ["spec-architect", "spec-reviewer", "traceability-auditor"], "mcps": ["git-context"] },
+          "entryPath": "plugins/devkit-spec/plugin.json"
+        },
+        {
+          "name": "devkit-contrib",
+          "displayName": "DevKit Marketplace Contributor Toolkit",
+          "description": "Contributor toolkit for DevKit Marketplace. Provides end-to-end contribution pipeline: authoring skills/agents/plugins/MCPs, validation against marketplace standards, testing, review automation, and release management.",
+          "version": "1.0.0",
+          "tags": ["marketplace", "contribution", "plugin", "skill", "agent", "mcp", "validation", "release", "ci-cd", "governance"],
+          "dependencies": { "skills": ["contrib-orchestrator", "contrib-authoring", "contrib-validation", "contrib-testing", "contrib-release"], "agents": ["contrib-reviewer", "contrib-maintainer"], "mcps": ["git-context"] },
+          "entryPath": "plugins/devkit-contrib/plugin.json"
+        }
+      ],
+      agents: [
+        { "name": "code-auditor", "displayName": "Code Auditor Agent", "description": "Standalone agent for comprehensive code auditing: security, performance, maintainability, and compliance", "version": "1.0.0", "tags": ["audit", "security", "performance", "quality", "compliance"], "capabilities": ["static-analysis", "dependency-check", "architecture-review", "report-generation"], "entryPath": "agents/code-auditor.md", "source": "agents/" },
+        { "name": "architecture-reviewer", "displayName": "Architecture Reviewer Agent", "description": "Performs comprehensive architecture reviews for software systems, evaluating scalability, maintainability, security, and performance", "version": "1.0.0", "tags": ["architecture", "review", "scalability", "security", "performance", "maintainability"], "capabilities": ["architecture-review", "threat-modeling", "capacity-planning", "adr-generation"], "entryPath": "plugins/collab-workflow/agents/architecture-reviewer.md", "source": "plugins/collab-workflow" },
+        { "name": "spec-architect", "displayName": "Specification Architect Agent", "description": "Reviews and validates specifications for architectural alignment, completeness, feasibility, and consistency. Provides expert guidance on spec design and approves ADRs.", "version": "1.0.0", "tags": ["architecture", "review", "spec-design", "adr-approval", "governance", "sdd"], "capabilities": ["spec-review", "adr-approval", "architecture-guidance", "feasibility-analysis", "consistency-check"], "entryPath": "plugins/devkit-spec/agents/spec-architect.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-reviewer", "displayName": "Specification Reviewer Agent", "description": "Performs detailed line-by-line specification reviews, validates against checklists, manages review workflows, and tracks review status.", "version": "1.0.0", "tags": ["review", "workflow", "checklist", "approval", "collaboration", "sdd"], "capabilities": ["review-coordination", "checklist-validation", "workflow-management", "comment-tracking", "approval-tracking"], "entryPath": "plugins/devkit-spec/agents/spec-reviewer.md", "source": "plugins/devkit-spec" },
+        { "name": "traceability-auditor", "displayName": "Traceability Auditor Agent", "description": "Audits traceability completeness and correctness across the specification portfolio. Generates compliance reports, identifies gaps, and ensures audit readiness.", "version": "1.0.0", "tags": ["audit", "traceability", "compliance", "gap-analysis", "rtm", "sdd"], "capabilities": ["traceability-audit", "compliance-reporting", "gap-analysis", "evidence-collection", "audit-readiness"], "entryPath": "plugins/devkit-spec/agents/traceability-auditor.md", "source": "plugins/devkit-spec" },
+        { "name": "pipeline-enforcer", "displayName": "Pipeline Enforcer Agent", "description": "Enforces the 9-gate Spec-Driven Development pipeline. Routes requests to correct gate, blocks premature implementation, ensures sequential execution. Entry point for all DevKit Spec workflows.", "version": "1.0.0", "tags": ["sdd", "pipeline", "enforcement", "gate", "orchestration"], "capabilities": ["pipeline-enforcement", "gate-routing", "state-management"], "entryPath": "agents/pipeline-enforcer/AGENT.md", "source": "agents/" },
+        { "name": "contrib-reviewer", "displayName": "Contribution Reviewer Agent", "description": "Performs comprehensive reviews of marketplace contributions including structure, manifests, tests, documentation, compatibility, and security. Manages review workflow and approval tracking.", "version": "1.0.0", "tags": ["review", "approval", "workflow", "checklist", "marketplace", "compliance", "security"], "capabilities": ["review-coordination", "checklist-validation", "workflow-management", "comment-tracking", "approval-tracking", "security-scanning", "compatibility-check"], "entryPath": "plugins/devkit-contrib/agents/contrib-reviewer.md", "source": "plugins/devkit-contrib" },
+        { "name": "contrib-maintainer", "displayName": "Marketplace Maintainer Agent", "description": "Provides guidance on marketplace maintenance: release processes, merge strategies, branch policies, governance, and contributor onboarding. Acts as institutional knowledge for the DevKit Marketplace project.", "version": "1.0.0", "tags": ["maintainer", "release", "governance", "merge", "branch", "policy", "onboarding", "marketplace"], "capabilities": ["release-guidance", "merge-coordination", "policy-enforcement", "contributor-onboarding", "governance-decisions", "version-management"], "entryPath": "plugins/devkit-contrib/agents/contrib-maintainer.md", "source": "plugins/devkit-contrib" }
+      ],
+      skills: [
+        { "name": "collaborative-planning", "displayName": "Collaborative Planning Skill", "description": "Facilitates structured collaborative planning sessions with stakeholders, producing actionable specifications", "version": "1.0.0", "tags": ["planning", "collaboration", "specification", "requirements", "facilitation"], "triggers": ["plan", "design", "spec", "requirements", "kickoff", "architecture"], "entryPath": "plugins/collab-workflow/skills/collaborative-planning/SKILL.md", "source": "plugins/collab-workflow" },
+        { "name": "spec-first", "displayName": "Spec-First Development Skill", "description": "Enforces specification-first development methodology: write specs, validate, then implement", "version": "1.0.0", "tags": ["specification", "tdd", "bdd", "design-by-contract", "api-design"], "triggers": ["spec", "specification", "contract", "api-design", "interface", "define"], "entryPath": "skills/spec-first/SKILL.md", "source": "skills/" },
+        { "name": "orchestrator", "displayName": "DevKit Spec-Driven Development Orchestrator", "description": "Entry point for the DevKit Spec-Driven Development toolkit. Routes requests to specialized skills and agents.", "version": "1.0.0", "tags": ["sdd", "spec-driven", "openapi", "asyncapi", "contract-testing", "traceability", "adr", "compliance", "code-generation", "spec-validation", "orchestration"], "triggers": ["devkit-spec", "sdd", "spec-driven", "adr", "architecture decision", "openapi", "asyncapi", "api spec", "spec", "validate spec", "lint spec", "generate code", "generate tests", "contract test", "pact", "impact analysis", "breaking change", "traceability", "rtm", "review spec", "architecture review"], "entryPath": "plugins/devkit-spec/skills/orchestrator/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-authoring", "displayName": "Specification Authoring", "description": "Guides creation of comprehensive specifications using structured templates, supporting multiple formats (OpenAPI, AsyncAPI, JSON Schema, Protobuf, Markdown+YAML)", "version": "1.0.0", "tags": ["specification", "authoring", "template", "openapi", "asyncapi", "json-schema", "protobuf", "sdd"], "triggers": ["write spec", "create specification", "author spec", "new api spec", "new feature spec", "spec template"], "entryPath": "plugins/devkit-spec/skills/spec-authoring/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-validation", "displayName": "Specification Validation", "description": "Validates specifications against structure, completeness, style, security, and performance rulesets. Integrates with Spectral, custom rules, and CI pipelines.", "version": "1.0.0", "tags": ["validation", "linting", "spectral", "quality-gates", "ci", "sdd"], "triggers": ["validate spec", "lint spec", "check specification", "spec quality", "validate openapi", "validate asyncapi"], "entryPath": "plugins/devkit-spec/skills/spec-validation/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-to-code", "displayName": "Specification to Code Generation", "description": "Generates type-safe code, server stubs, client SDKs, and validation middleware from approved specifications. Supports TypeScript, Python, Go, Rust, Java, and more.", "version": "1.0.0", "tags": ["code-generation", "typescript", "python", "go", "rust", "java", "openapi", "asyncapi", "sdd"], "triggers": ["generate code", "generate types", "generate client", "generate server", "codegen", "spec to code"], "entryPath": "plugins/devkit-spec/skills/spec-to-code/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-test-generation", "displayName": "Specification Test Generation", "description": "Generates contract tests, property-based tests, integration tests, and chaos tests from specifications. Supports Pact, Schemathesis, Property-based testing, and more.", "version": "1.0.0", "tags": ["testing", "contract-testing", "property-testing", "pact", "schemathesis", "fuzzing", "sdd"], "triggers": ["generate tests", "contract tests", "property tests", "spec tests", "generate pact", "test generation"], "entryPath": "plugins/devkit-spec/skills/spec-test-generation/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "spec-change-impact", "displayName": "Specification Change Impact Analysis", "description": "Analyzes impact of specification changes: breaking change detection, consumer impact assessment, migration guide generation, and deprecation management.", "version": "1.0.0", "tags": ["breaking-changes", "impact-analysis", "migration", "deprecation", "versioning", "semver", "sdd"], "triggers": ["breaking changes", "impact analysis", "spec diff", "migration guide", "deprecation", "version bump"], "entryPath": "plugins/devkit-spec/skills/spec-change-impact/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "trace-docs", "displayName": "Traceability Documentation", "description": "Generates comprehensive traceability artifacts: requirements traceability matrix (RTM), test coverage mapping, implementation traceability, change history, compliance reports, and living documentation.", "version": "1.0.0", "tags": ["traceability", "documentation", "rtm", "compliance", "audit", "coverage", "sdd"], "triggers": ["traceability", "traceability matrix", "rtm", "requirements coverage", "test coverage mapping", "compliance report", "audit trail", "living documentation"], "entryPath": "plugins/devkit-spec/skills/trace-docs/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "adr-management", "displayName": "Architecture Decision Record Management", "description": "Manages Architecture Decision Records (ADRs) linked to specifications. Provides templates, lifecycle management, automatic linking, and decision impact analysis.", "version": "1.0.0", "tags": ["adr", "architecture", "decision", "documentation", "governance", "sdd"], "triggers": ["adr", "architecture decision", "decision record", "architectural decision", "create adr"], "entryPath": "plugins/devkit-spec/skills/adr-management/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "contract-testing", "displayName": "Contract Testing", "description": "Implements consumer-driven contract testing with Pact, provider verification, contract publishing, and compatibility matrix management.", "version": "1.0.0", "tags": ["contract-testing", "pact", "consumer-driven", "provider-verification", "compatibility", "ci", "sdd"], "triggers": ["contract testing", "pact", "consumer driven", "provider verification", "contract publish", "compatibility matrix"], "entryPath": "plugins/devkit-spec/skills/contract-testing/SKILL.md", "source": "plugins/devkit-spec" },
+        { "name": "contrib-orchestrator", "displayName": "DevKit Marketplace Contributor Orchestrator", "description": "Entry point for the DevKit Marketplace Contributor toolkit. Routes requests to specialized skills and agents for authoring, validating, testing, and releasing contributions.", "version": "1.0.0", "tags": ["marketplace", "contribution", "plugin", "skill", "agent", "mcp", "validation", "release", "orchestration"], "triggers": ["devkit-contrib", "contribute", "contribution", "create skill", "create agent", "create plugin", "create mcp", "validate contribution", "test contribution", "release contribution", "pr template", "marketplace contribution"], "entryPath": "plugins/devkit-contrib/skills/contrib-orchestrator/SKILL.md", "source": "plugins/devkit-contrib" },
+        { "name": "contrib-authoring", "displayName": "Contribution Authoring", "description": "Scaffolds new skills, agents, plugins, and MCPs for the DevKit Marketplace with proper structure, manifests, templates, and boilerplate code.", "version": "1.0.0", "tags": ["scaffolding", "authoring", "template", "skill", "agent", "plugin", "mcp", "marketplace"], "triggers": ["create skill", "create agent", "create plugin", "create mcp", "new skill", "new agent", "new plugin", "new mcp", "scaffold", "boilerplate"], "entryPath": "plugins/devkit-contrib/skills/contrib-authoring/SKILL.md", "source": "plugins/devkit-contrib" },
+        { "name": "contrib-validation", "displayName": "Contribution Validation", "description": "Validates marketplace contributions against structure, manifest completeness, cross-references, license compliance, and registry synchronization requirements.", "version": "1.0.0", "tags": ["validation", "linting", "compliance", "marketplace", "registry", "structure", "manifest"], "triggers": ["validate contribution", "check contribution", "lint contribution", "verify structure", "validate manifest", "check registry"], "entryPath": "plugins/devkit-contrib/skills/contrib-validation/SKILL.md", "source": "plugins/devkit-contrib" },
+        { "name": "contrib-testing", "displayName": "Contribution Testing", "description": "Runs integration tests, dry-run installations, and validation checks for marketplace contributions across all supported providers.", "version": "1.0.0", "tags": ["testing", "integration", "dry-run", "validation", "cli", "providers", "marketplace"], "triggers": ["test contribution", "run tests", "verify contribution", "dry run", "install test", "integration test"], "entryPath": "plugins/devkit-contrib/skills/contrib-testing/SKILL.md", "source": "plugins/devkit-contrib" },
+        { "name": "contrib-release", "displayName": "Contribution Release Management", "description": "Manages versioning, changelog generation, release preparation, and publish coordination for marketplace contributions.", "version": "1.0.0", "tags": ["release", "versioning", "changelog", "semver", "publish", "marketplace", "automation"], "triggers": ["release contribution", "prepare release", "version bump", "changelog", "publish", "release notes"], "entryPath": "plugins/devkit-contrib/skills/contrib-release/SKILL.md", "source": "plugins/devkit-contrib" }
+      ],
+      mcps: [
+        { "name": "git-context", "displayName": "Git Context MCP Server", "description": "Provides repository context via Git: history, diffs, blame, contributors, and change patterns", "version": "1.0.0", "tags": ["git", "version-control", "history", "context", "repository"], "capabilities": ["get-history", "get-diff", "get-blame", "get-contributors", "search-commits"], "entryPath": "mcps/git-context.json" }
+      ]
+    };
+
+    // Render functions
+    function renderPlugins() {
+      const grid = document.getElementById('plugins-grid');
+      registryData.plugins.forEach(p => {
+        const deps = p.dependencies || {};
+        const skills = deps.skills?.join(', ') || '—';
+        const agents = deps.agents?.join(', ') || '—';
+        const mcps = deps.mcps?.join(', ') || '—';
+        grid.innerHTML += `
+          <article class="card">
+            <span class="card-type plugin">Plugin</span>
+            <h3>${p.displayName}</h3>
+            <p>${p.description}</p>
+            <div class="card-tags">
+              ${p.tags.slice(0, 5).map(t => `<span class="tag">${t}</span>`).join('')}
+              ${p.tags.length > 5 ? `<span class="tag">+${p.tags.length - 5} more</span>` : ''}
+            </div>
+            <div class="card-footer">
+              <span class="card-source font-mono">${p.entryPath}</span>
+              <a href="https://github.com/douglasfdev/devkit-marketplace/tree/main/${p.entryPath.replace('plugin.json', '')}" target="_blank" rel="noopener" class="card-link">View Source →</a>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    function renderAgents() {
+      const grid = document.getElementById('agents-grid');
+      registryData.agents.forEach(a => {
+        grid.innerHTML += `
+          <article class="card">
+            <span class="card-type agent">Agent</span>
+            <h3>${a.displayName}</h3>
+            <p>${a.description}</p>
+            <div class="card-tags">
+              ${a.tags.slice(0, 5).map(t => `<span class="tag">${t}</span>`).join('')}
+              ${a.tags.length > 5 ? `<span class="tag">+${a.tags.length - 5} more</span>` : ''}
+            </div>
+            <div class="card-footer">
+              <span class="card-source font-mono">${a.source}</span>
+              <a href="https://github.com/douglasfdev/devkit-marketplace/tree/main/${a.entryPath}" target="_blank" rel="noopener" class="card-link">View Source →</a>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    function renderSkills() {
+      const grid = document.getElementById('skills-grid');
+      registryData.skills.forEach(s => {
+        grid.innerHTML += `
+          <article class="card">
+            <span class="card-type skill">Skill</span>
+            <h3>${s.displayName}</h3>
+            <p>${s.description}</p>
+            <div class="card-tags">
+              ${s.tags.slice(0, 5).map(t => `<span class="tag">${t}</span>`).join('')}
+              ${s.tags.length > 5 ? `<span class="tag">+${s.tags.length - 5} more</span>` : ''}
+            </div>
+            <div class="card-footer">
+              <span class="card-source font-mono">${s.source}</span>
+              <a href="https://github.com/douglasfdev/devkit-marketplace/tree/main/${s.entryPath}" target="_blank" rel="noopener" class="card-link">View Source →</a>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    function renderMCPs() {
+      const grid = document.getElementById('mcps-grid');
+      registryData.mcps.forEach(m => {
+        grid.innerHTML += `
+          <article class="card">
+            <span class="card-type mcp">MCP</span>
+            <h3>${m.displayName}</h3>
+            <p>${m.description}</p>
+            <div class="card-tags">
+              ${m.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+            </div>
+            <div class="card-footer">
+              <span class="card-source font-mono">${m.entryPath}</span>
+              <a href="https://github.com/douglasfdev/devkit-marketplace/tree/main/${m.entryPath}" target="_blank" rel="noopener" class="card-link">View Source →</a>
+            </div>
+          </article>
+        `;
+      });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPlugins();
+      renderAgents();
+      renderSkills();
+      renderMCPs();
+
+      // Update stats
+      document.getElementById('stat-plugins').textContent = registryData.plugins.length;
+      document.getElementById('stat-agents').textContent = registryData.agents.length;
+      document.getElementById('stat-skills').textContent = registryData.skills.length;
+      document.getElementById('stat-mcps').textContent = registryData.mcps.length;
+    });
+
+    // Mobile menu toggle
+    function toggleMenu() {
+      document.getElementById('nav').classList.toggle('open');
+    }
+
+    // Language toggle
+    function toggleLanguage() {
+      const btn = document.querySelector('.lang-toggle');
+      const banner = document.getElementById('lang-banner');
+      const link = document.getElementById('lang-link');
+      if (btn.textContent === 'EN') {
+        btn.textContent = 'PT';
+        banner.style.display = 'flex';
+        link.textContent = 'English';
+        link.href = 'README.md';
+      } else {
+        btn.textContent = 'EN';
+        banner.style.display = 'flex';
+        link.textContent = 'Português (BR)';
+        link.href = 'README.pt-BR.md';
+      }
+    }
+
+    // Close mobile menu on link click
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('nav').classList.remove('open');
+      });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

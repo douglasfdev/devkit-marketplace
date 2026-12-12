@@ -75,6 +75,7 @@ jobs:
 
       - name: Generate Claude plugin manifest
         run: |
+          mkdir -p .claude-plugin
           node dist/cli.js list --target claude --type plugin > .claude-plugin/marketplace.json
           node dist/cli.js info plugin:collab-workflow --target claude >> .claude-plugin/marketplace.json
 
@@ -85,6 +86,7 @@ jobs:
 
       - name: Generate OpenCode plugin manifest
         run: |
+          mkdir -p .opencode-plugin
           node dist/cli.js list --target opencode --type plugin > .opencode-plugin/marketplace.json
           node dist/cli.js info plugin:collab-workflow --target opencode >> .opencode-plugin/marketplace.json
 
