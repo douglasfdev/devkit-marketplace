@@ -11,12 +11,39 @@
 
 ## 📦 What's Inside
 
-| Category | Count | Description |
-|----------|-------|-------------|
-| **Plugins** | 1 | `collab-workflow` — End-to-end collaborative development workflow |
-| **Agents** | 2 | `architecture-reviewer`, `code-auditor` — Standalone reusable agents |
-| **Skills** | 2 | `collaborative-planning`, `spec-first` — Atomic skills |
-| **MCPs** | 1 | `git-context` — Git repository context server |
+### Plugins (2)
+| Name | Description | Skills | Agents | MCPs |
+|------|-------------|--------|--------|------|
+| `collab-workflow` | End-to-end collaborative development workflow with architecture review, planning, and code auditing | collaborative-planning | architecture-reviewer | git-context |
+| `devkit-spec` | Complete Spec-Driven Development toolkit based on OpenSpec principles | spec-authoring, spec-validation, spec-to-code, spec-test-generation, spec-change-impact, trace-docs, adr-management, contract-testing | spec-architect, spec-reviewer, traceability-auditor | git-context |
+
+### Agents (6)
+| Name | Type | Description | Source |
+|------|------|-------------|--------|
+| `code-auditor` | Standalone | Comprehensive code auditing: security, performance, maintainability, compliance | `agents/` |
+| `architecture-reviewer` | Plugin | Architecture reviews for scalability, maintainability, security, performance | `plugins/collab-workflow` |
+| `spec-architect` | Plugin | Specification architectural review, ADR approval, feasibility analysis | `plugins/devkit-spec` |
+| `spec-reviewer` | Plugin | Line-by-line specification reviews, checklist validation, workflow management | `plugins/devkit-spec` |
+| `traceability-auditor` | Plugin | Traceability compliance auditing, gap analysis, audit readiness | `plugins/devkit-spec` |
+
+### Skills (10)
+| Name | Type | Description | Source |
+|------|------|-------------|--------|
+| `collaborative-planning` | Plugin | Structured collaborative planning sessions with stakeholders | `plugins/collab-workflow` |
+| `spec-first` | Standalone | Enforces specification-first development methodology | `skills/` |
+| `spec-authoring` | Plugin | Comprehensive specification authoring with templates (OpenAPI, AsyncAPI, JSON Schema, Protobuf) | `plugins/devkit-spec` |
+| `spec-validation` | Plugin | Specification validation against structure, completeness, style, security, performance rulesets | `plugins/devkit-spec` |
+| `spec-to-code` | Plugin | Type-safe code generation from specs (TypeScript, Python, Go, Rust, Java) | `plugins/devkit-spec` |
+| `spec-test-generation` | Plugin | Contract tests, property-based tests, integration tests from specifications | `plugins/devkit-spec` |
+| `spec-change-impact` | Plugin | Breaking change detection, consumer impact assessment, migration guides | `plugins/devkit-spec` |
+| `trace-docs` | Plugin | Requirements traceability matrix, test coverage mapping, compliance reports | `plugins/devkit-spec` |
+| `adr-management` | Plugin | Architecture Decision Record management linked to specifications | `plugins/devkit-spec` |
+| `contract-testing` | Plugin | Consumer-driven contract testing with Pact, provider verification | `plugins/devkit-spec` |
+
+### MCPs (1)
+| Name | Description |
+|------|-------------|
+| `git-context` | Provides repository context via Git: history, diffs, blame, contributors, change patterns |
 
 ## 🚀 Quick Start
 
@@ -102,10 +129,36 @@ marketplace/
 │       ├── opencode.ts
 │       └── agents-md.ts
 ├── plugins/
-│   └── collab-workflow/
+│   ├── collab-workflow/
+│   │   ├── plugin.json                # Agnostic manifest
+│   │   ├── agents/architecture-reviewer.md
+│   │   └── skills/collaborative-planning/SKILL.md
+│   └── devkit-spec/
 │       ├── plugin.json                # Agnostic manifest
-│       ├── agents/architecture-reviewer.md
-│       └── skills/collaborative-planning/SKILL.md
+│       ├── agents/
+│       │   ├── spec-architect.md
+│       │   ├── spec-reviewer.md
+│       │   └── traceability-auditor.md
+│       ├── skills/
+│       │   ├── spec-authoring/SKILL.md
+│       │   ├── spec-validation/SKILL.md
+│       │   ├── spec-to-code/SKILL.md
+│       │   ├── spec-test-generation/SKILL.md
+│       │   ├── spec-change-impact/SKILL.md
+│       │   ├── trace-docs/SKILL.md
+│       │   ├── adr-management/SKILL.md
+│       │   └── contract-testing/SKILL.md
+│       ├── templates/
+│       │   ├── specs/feature.md
+│       │   ├── specs/openapi.yaml
+│       │   ├── specs/asyncapi.yaml
+│       │   ├── specs/json-schema.json
+│       │   ├── specs/service.proto
+│       │   └── adrs/standard.md, lightweight.md
+│       └── rules/
+│           ├── extended.yaml
+│           ├── security.yaml
+│           └── performance.yaml
 ├── agents/
 │   └── code-auditor.md                # Standalone agent
 ├── skills/
