@@ -1,4 +1,4 @@
-# AI Marketplace Agnostic
+# Devkit-Marketplace
 
 > **Provider-agnostic marketplace** for AI skills, agents, plugins, and MCP servers. Works with Claude Code, GitHub Copilot, OpenCode, Cursor, Windsurf, Codex CLI, and any tool that reads `AGENTS.md`.
 
@@ -8,6 +8,12 @@
 - **100% Agnostic Core**: Source files (`SKILL.md`, `AGENT.md`, `plugin.json`, `mcp.json`, `registry.json`) contain **no vendor-specific syntax, paths, or tool names** — only intent-oriented language
 - **No Conceptual Coupling**: Supports multiple independent domains organized in clear folders (`plugins/`, `agents/`, `skills/`, `mcps/`)
 - **Projection via Adapters**: A lightweight CLI reads `registry.json` and installs/compiles items into the exact format expected by each target provider
+
+## 🌐 Documentação Traduzida
+
+| Idioma | Link |
+|--------|------|
+| [Português (BR)](README.pt-BR.md) | Documentação completa em português |
 
 ## 📦 What's Inside
 
@@ -444,3 +450,5 @@ MIT — Free to use, modify, and distribute.
 - **Repository**: https://github.com/douglasfdev/devkit-marketplace
 - **Issues**: https://github.com/douglasfdev/devkit-marketplace/issues
 - **Discussions**: https://github.com/douglasfdev/devkit-marketplace/discussions
+
+---
