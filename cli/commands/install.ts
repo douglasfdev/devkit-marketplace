@@ -1,5 +1,5 @@
 import { Registry, RegistryEntry, installClaude, installCopilot, installOpenCode, installAgentsMd, InstallOptions } from '../index.js';
-import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync, readdirSync, statSync } from 'fs';
 import { join, resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -14,6 +14,52 @@ const ADAPTERS: Record<string, (entry: RegistryEntry, dest: string, options: Ins
   opencode: installOpenCode,
   'agents-md': installAgentsMd,
 };
+
+async function installPluginCommands(pluginName: string, dest: string, options: InstallOptions): Promise<void> {
+  // Only for opencode target
+  if (options.target !== 'opencode') return;
+
+  const pluginCommandsPath = join(ROOT, 'plugins', pluginName, 'commands');
+  if (!existsSync(pluginCommandsPath)) return;
+
+  const destCommandsPath = join(dest, '.opencode', 'commands');
+
+  // Copy all command directories/files
+  const entries = readdirSync(pluginCommandsPath, { withFileTypes: true });
+  for (const entry of entries) {
+    const srcPath = join(pluginCommandsPath, entry.name);
+    const destPath = join(destCommandsPath, entry.name);
+
+    if (options.dryRun) {
+      console.log(`  📁 Would create: ${destPath}`);
+      continue;
+    }
+
+    if (!options.force && existsSync(destPath)) {
+      console.log(`  ⚠️  Skipping existing: ${destPath}`);
+      continue;
+    }
+
+    await copyRecursive(srcPath, destPath);
+    console.log(`  📁 Created: ${destPath}`);
+  }
+}
+
+async function copyRecursive(src: string, dest: string): Promise<void> {
+  const stat = statSync(src);
+  if (stat.isDirectory()) {
+    if (!existsSync(dest)) {
+      mkdirSync(dest, { recursive: true });
+    }
+    const entries = readdirSync(src, { withFileTypes: true });
+    for (const entry of entries) {
+      await copyRecursive(join(src, entry.name), join(dest, entry.name));
+    }
+  } else {
+    const content = readFileSync(src, 'utf-8');
+    writeFileSync(dest, content, 'utf-8');
+  }
+}
 
 export async function installCommand(
   registry: Registry,
@@ -68,6 +114,7 @@ export async function installCommand(
     dryRun: options.dryRun,
     registry,
     root: ROOT,
+    target: options.target,
   };
 
   try {
@@ -86,6 +133,12 @@ export async function installCommand(
     }
 
     await adapter(entry, dest, installOptions);
+
+    // Install plugin slash commands (for opencode)
+    if (entry.type === 'plugin') {
+      await installPluginCommands(entry.name, dest, installOptions);
+    }
+
     console.log(`\n✅ Successfully installed ${entry.name} for ${options.target}`);
   } catch (error) {
     console.error(`\n❌ Installation failed: ${error}`);

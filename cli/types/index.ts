@@ -29,6 +29,7 @@ export interface InstallOptions {
   dryRun: boolean;
   registry: Registry;
   root: string;
+  target: string;
 }
 
 export interface Adapter {
