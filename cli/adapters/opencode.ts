@@ -35,20 +35,17 @@ export async function installOpenCode(entry: RegistryEntry, dest: string, option
 
   if (type === 'agent') {
     const content = readFileSync(join(ROOT, entryPath), 'utf-8');
-    const agentPath = join(dest, '.opencode', 'agents', name);
-
-    if (!existsSync(agentPath)) {
-      mkdirSync(agentPath, { recursive: true });
+    const agentsDir = join(dest, '.opencode', 'agents');
+    if (!existsSync(agentsDir)) {
+      mkdirSync(agentsDir, { recursive: true });
     }
-
-    const agentFile = join(agentPath, 'AGENT.md');
+    const agentFile = join(agentsDir, `${name}.md`);
     if (!options.dryRun && (options.force || !existsSync(agentFile))) {
       writeFileSync(agentFile, content, 'utf-8');
       console.log(`  📁 Created: ${agentFile}`);
     } else if (options.dryRun) {
       console.log(`  📁 Would create: ${agentFile}`);
     }
-
     return;
   }
 
