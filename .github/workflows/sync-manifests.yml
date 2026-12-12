@@ -1,0 +1,113 @@
+name: Sync Marketplace Manifests
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'registry.json'
+      - 'plugins/**'
+      - 'agents/**'
+      - 'skills/**'
+      - 'mcps/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'registry.json'
+      - 'plugins/**'
+      - 'agents/**'
+      - 'skills/**'
+      - 'mcps/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate registry
+        run: npm run validate
+
+  build:
+    runs-on: ubuntu-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CLI
+        run: npm run build
+
+      - name: Test CLI
+        run: npm test
+
+  generate-native-plugins:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build CLI
+        run: npm run build
+
+      - name: Generate Claude plugin manifest
+        run: |
+          node dist/cli.js list --target claude --type plugin > .claude-plugin/marketplace.json
+          node dist/cli.js info plugin:collab-workflow --target claude >> .claude-plugin/marketplace.json
+
+      - name: Generate Copilot plugin manifest
+        run: |
+          node dist/cli.js list --target copilot --type plugin > .github/copilot-plugin.json
+          node dist/cli.js info plugin:collab-workflow --target copilot >> .github/copilot-plugin.json
+
+      - name: Generate OpenCode plugin manifest
+        run: |
+          node dist/cli.js list --target opencode --type plugin > .opencode-plugin/marketplace.json
+          node dist/cli.js info plugin:collab-workflow --target opencode >> .opencode-plugin/marketplace.json
+
+      - name: Commit generated manifests
+        if: github.event_name == 'push'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add .claude-plugin/ .github/copilot-plugin.json .opencode-plugin/
+          git diff --quiet && git diff --staged --quiet || git commit -m "chore: sync native plugin manifests for ${{ github.ref_name }}"
+
+      - name: Create pull request if needed
+        if: github.event_name == 'pull_request'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit_message: "chore: sync native plugin manifests"
+          branch: "sync-manifests/${{ github.event.pull_request.number }}"
+          title: "Sync Marketplace Manifests"
+          body: |
+            Auto-generated plugin manifests for native integration.
+
+            Changes:
+            - Generated from registry.json
+            - Synced for Claude, Copilot, and OpenCode
+          draft: false
+          labels: "automation,manifests"

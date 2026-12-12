@@ -1,0 +1,138 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/mcp.v1.json",
+  "name": "git-context",
+  "version": "1.0.0",
+  "description": "Provides repository context via Git: history, diffs, blame, contributors, and change patterns",
+  "command": "npx",
+  "args": ["-y", "@modelcontextprotocol/server-git"],
+  "env": {
+    "GIT_REPOSITORY_PATH": "${workspaceRoot}",
+    "GIT_MAX_LOG_ENTRIES": "100",
+    "GIT_INCLUDE_DIFF_STATS": "true"
+  },
+  "capabilities": {
+    "tools": [
+      {
+        "name": "git_log",
+        "description": "Get commit history with optional filters",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File or directory path to filter" },
+            "since": { "type": "string", "description": "ISO date or relative (e.g., '2 weeks ago')" },
+            "until": { "type": "string", "description": "ISO date or relative" },
+            "author": { "type": "string", "description": "Author name or email to filter" },
+            "maxCount": { "type": "integer", "default": 50, "description": "Maximum commits to return" },
+            "oneline": { "type": "boolean", "default": true, "description": "Use oneline format" }
+          }
+        }
+      },
+      {
+        "name": "git_diff",
+        "description": "Get diff between commits, branches, or working tree",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "from": { "type": "string", "description": "Base commit/branch (default: HEAD~1)" },
+            "to": { "type": "string", "description": "Target commit/branch (default: HEAD)" },
+            "path": { "type": "string", "description": "File or directory to limit diff" },
+            "statOnly": { "type": "boolean", "default": false, "description": "Show only diffstat" }
+          }
+        }
+      },
+      {
+        "name": "git_blame",
+        "description": "Get line-by-line annotation for a file",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "File path" },
+            "startLine": { "type": "integer", "description": "Starting line number" },
+            "endLine": { "type": "integer", "description": "Ending line number" }
+          },
+          "required": ["path"]
+        }
+      },
+      {
+        "name": "git_contributors",
+        "description": "Get contributor statistics",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "since": { "type": "string", "description": "ISO date or relative" },
+            "path": { "type": "string", "description": "File or directory to filter" },
+            "top": { "type": "integer", "default": 20, "description": "Number of top contributors" }
+          }
+        }
+      },
+      {
+        "name": "git_search_commits",
+        "description": "Search commits by message content",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string", "description": "Search term (grep pattern)" },
+            "path": { "type": "string", "description": "File or directory to filter" },
+            "maxCount": { "type": "integer", "default": 20 }
+          },
+          "required": ["query"]
+        }
+      },
+      {
+        "name": "git_file_history",
+        "description": "Get full history of a file including renames",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Current file path" },
+            "followRenames": { "type": "boolean", "default": true }
+          },
+          "required": ["path"]
+        }
+      },
+      {
+        "name": "git_hotspots",
+        "description": "Identify frequently changed files (churn)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "since": { "type": "string", "default": "6 months ago" },
+            "minChanges": { "type": "integer", "default": 5 },
+            "top": { "type": "integer", "default": 20 }
+          }
+        }
+      },
+      {
+        "name": "git_ownership",
+        "description": "Get code ownership by directory/module",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string", "description": "Directory to analyze" },
+            "since": { "type": "string", "default": "1 year ago" }
+          }
+        }
+      }
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "maxHistoryDepth": {
+        "type": "integer",
+        "default": 100,
+        "description": "Maximum commits to fetch in log operations"
+      },
+      "includeDiffStats": {
+        "type": "boolean",
+        "default": true,
+        "description": "Include diff statistics in log output"
+      },
+      "defaultBranch": {
+        "type": "string",
+        "default": "main",
+        "description": "Default branch for comparisons"
+      }
+    }
+  }
+}
