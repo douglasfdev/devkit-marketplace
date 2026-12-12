@@ -1,6 +1,6 @@
 import { Registry, RegistryEntry } from '../index.js';
 
-export async function listCommand(registry: Registry, options: { type?: string; target?: string; tags?: string }): Promise<void> {
+export async function listCommand(registry: Registry, options: { type?: string; target?: string; tags?: string; json?: boolean }): Promise<void> {
   const allEntries = [
     ...Object.entries(registry.plugins).map(([k, v]) => ({ ...v, key: k, category: 'plugins' })),
     ...Object.entries(registry.agents).map(([k, v]) => ({ ...v, key: k, category: 'agents' })),
@@ -24,7 +24,22 @@ export async function listCommand(registry: Registry, options: { type?: string; 
   }
 
   if (filtered.length === 0) {
-    console.log('No items found matching criteria.');
+    if (options.json) {
+      console.log(JSON.stringify({ plugins: [], agents: [], skills: [], mcps: [] }, null, 2));
+    } else {
+      console.log('No items found matching criteria.');
+    }
+    return;
+  }
+
+  if (options.json) {
+    const output = {
+      plugins: filtered.filter(e => e.category === 'plugins'),
+      agents: filtered.filter(e => e.category === 'agents'),
+      skills: filtered.filter(e => e.category === 'skills'),
+      mcps: filtered.filter(e => e.category === 'mcps'),
+    };
+    console.log(JSON.stringify(output, null, 2));
     return;
   }
 

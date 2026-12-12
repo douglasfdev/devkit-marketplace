@@ -75,6 +75,7 @@ program
   .option('-t, --type <type>', 'Filter by type: plugin, agent, skill, mcp')
   .option('--target <target>', 'Filter by target: claude, copilot, opencode, cursor, windsurf, codex, agents-md')
   .option('--tags <tags>', 'Comma-separated tags to filter')
+  .option('--json', 'Output as JSON', false)
   .action(async (options) => {
     const registry = loadRegistry();
     await listCommand(registry, options);
