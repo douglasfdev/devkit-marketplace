@@ -1,0 +1,27 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/plugin.v1.json",
+  "name": "collab-workflow",
+  "version": "1.0.0",
+  "description": "End-to-end plugin for collaborative software development with architecture review, planning, and code auditing",
+  "author": "AI Marketplace Team",
+  "license": "MIT",
+  "repository": "https://github.com/user/ai-marketplace-agnostic",
+  "skills": ["collaborative-planning"],
+  "agents": ["architecture-reviewer"],
+  "mcps": ["git-context"],
+  "config": {
+    "collaborative-planning": {
+      "defaultParticipants": ["architect", "tech-lead", "product-owner"],
+      "outputFormat": "markdown",
+      "requireApproval": true
+    },
+    "architecture-reviewer": {
+      "reviewCriteria": ["scalability", "maintainability", "security", "performance"],
+      "outputFormat": "structured-report"
+    },
+    "git-context": {
+      "maxHistoryDepth": 100,
+      "includeDiffStats": true
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "ai-marketplace-agnostic",
+  "version": "1.0.0",
+  "description": "Provider-agnostic AI marketplace for skills, agents, plugins and MCP servers",
+  "type": "module",
+  "bin": {
+    "ai-marketplace": "./cli/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --project cli/tsconfig.json",
+    "dev": "tsx cli/index.ts",
+    "test": "vitest run",
+    "lint": "eslint cli/**/*.ts"
+  },
+  "keywords": [
+    "ai",
+    "marketplace",
+    "skills",
+    "agents",
+    "mcp",
+    "claude",
+    "copilot",
+    "opencode",
+    "cursor",
+    "windsurf",
+    "codex"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "tsx": "^4.7.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.55.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

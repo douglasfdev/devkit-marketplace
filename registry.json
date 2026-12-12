@@ -1,0 +1,89 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/registry.v1.json",
+  "version": "1.0.0",
+  "generatedAt": "2026-12-12T00:00:00.000Z",
+  "plugins": {
+    "collab-workflow": {
+      "name": "collab-workflow",
+      "displayName": "Collaborative Development Workflow",
+      "description": "End-to-end plugin for collaborative software development with architecture review, planning, and code auditing",
+      "version": "1.0.0",
+      "type": "plugin",
+      "entryPath": "plugins/collab-workflow/plugin.json",
+      "tags": ["collaboration", "workflow", "architecture", "planning", "code-review"],
+      "dependencies": {
+        "skills": ["collaborative-planning"],
+        "agents": ["architecture-reviewer"],
+        "mcps": ["git-context"]
+      },
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "AI Marketplace Team",
+      "license": "MIT",
+      "repository": "https://github.com/user/ai-marketplace-agnostic"
+    }
+  },
+  "agents": {
+    "code-auditor": {
+      "name": "code-auditor",
+      "displayName": "Code Auditor Agent",
+      "description": "Standalone agent for comprehensive code auditing: security, performance, maintainability, and compliance",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "agents/code-auditor.md",
+      "tags": ["audit", "security", "performance", "quality", "compliance"],
+      "capabilities": ["static-analysis", "dependency-check", "architecture-review", "report-generation"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "AI Marketplace Team",
+      "license": "MIT"
+    }
+  },
+  "skills": {
+    "collaborative-planning": {
+      "name": "collaborative-planning",
+      "displayName": "Collaborative Planning Skill",
+      "description": "Facilitates structured collaborative planning sessions with stakeholders, producing actionable specifications",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/collab-workflow/skills/collaborative-planning/SKILL.md",
+      "tags": ["planning", "collaboration", "specification", "requirements", "facilitation"],
+      "triggers": ["plan", "design", "spec", "requirements", "kickoff", "architecture"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "AI Marketplace Team",
+      "license": "MIT"
+    },
+    "spec-first": {
+      "name": "spec-first",
+      "displayName": "Spec-First Development Skill",
+      "description": "Enforces specification-first development methodology: write specs, validate, then implement",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "skills/spec-first/SKILL.md",
+      "tags": ["specification", "tdd", "bdd", "design-by-contract", "api-design"],
+      "triggers": ["spec", "specification", "contract", "api-design", "interface", "define"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "AI Marketplace Team",
+      "license": "MIT"
+    }
+  },
+  "mcps": {
+    "git-context": {
+      "name": "git-context",
+      "displayName": "Git Context MCP Server",
+      "description": "Provides repository context via Git: history, diffs, blame, contributors, and change patterns",
+      "version": "1.0.0",
+      "type": "mcp",
+      "entryPath": "mcps/git-context.json",
+      "tags": ["git", "version-control", "history", "context", "repository"],
+      "capabilities": ["get-history", "get-diff", "get-blame", "get-contributors", "search-commits"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex"],
+      "author": "AI Marketplace Team",
+      "license": "MIT"
+    }
+  },
+  "categories": {
+    "plugins": ["workflow", "integration", "toolchain", "governance"],
+    "agents": ["audit", "review", "generation", "analysis", "automation"],
+    "skills": ["planning", "coding", "testing", "documentation", "architecture"],
+    "mcps": ["vcs", "database", "api", "filesystem", "monitoring"]
+  }
+}
