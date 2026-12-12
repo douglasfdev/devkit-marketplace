@@ -9,10 +9,10 @@
 - **No Conceptual Coupling**: Supports multiple independent domains organized in clear folders (`plugins/`, `agents/`, `skills/`, `mcps/`)
 - **Projection via Adapters**: A lightweight CLI reads `registry.json` and installs/compiles items into the exact format expected by each target provider
 
-## 🌐 Documentação Traduzida
+## 🌐 Translated Documentation
 
-| Idioma | Link |
-|--------|------|
+| Language | Link |
+|----------|------|
 | [Português (BR)](README.pt-BR.md) | Documentação completa em português |
 
 ## 📦 What's Inside
@@ -22,6 +22,12 @@
 |------|-------------|--------|--------|------|
 | `collab-workflow` | End-to-end collaborative development workflow with architecture review, planning, and code auditing | collaborative-planning | architecture-reviewer | git-context |
 | `devkit-spec` | Complete Spec-Driven Development toolkit based on OpenSpec principles | spec-authoring, spec-validation, spec-to-code, spec-test-generation, spec-change-impact, trace-docs, adr-management, contract-testing | spec-architect, spec-reviewer, traceability-auditor | git-context |
+
+> **Note for OpenCode users:** When installing the `devkit-spec` plugin for OpenCode, also install the `pipeline-enforcer` agent to enforce the 9-gate pipeline before `/devkit-spec/apply`:
+> ```bash
+> npx github:douglasfdev/devkit-marketplace install plugin:devkit-spec --target=opencode --dest=.
+> npx github:douglasfdev/devkit-marketplace install agent:pipeline-enforcer --target=opencode --dest=.
+> ```
 
 ### Agents (6)
 | Name | Type | Description | Source |

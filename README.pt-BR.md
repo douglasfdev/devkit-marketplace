@@ -23,6 +23,12 @@
 | `collab-workflow` | Workflow colaborativo de ponta a ponta com revisão de arquitetura, planejamento e auditoria de código | collaborative-planning | architecture-reviewer | git-context |
 | `devkit-spec` | Toolkit completo de Spec-Driven Development baseado nos princípios OpenSpec | spec-authoring, spec-validation, spec-to-code, spec-test-generation, spec-change-impact, trace-docs, adr-management, contract-testing | spec-architect, spec-reviewer, traceability-auditor | git-context |
 
+> **Nota para usuários do OpenCode:** Ao instalar o plugin `devkit-spec` para OpenCode, instale também o agent `pipeline-enforcer` para forçar o pipeline de 9 portas antes do `/devkit-spec/apply`:
+> ```bash
+> npx github:douglasfdev/devkit-marketplace install plugin:devkit-spec --target=opencode --dest=.
+> npx github:douglasfdev/devkit-marketplace install agent:pipeline-enforcer --target=opencode --dest=.
+> ```
+
 ### Agents (6)
 | Nome | Tipo | Descrição | Origem |
 |------|------|-----------|--------|
