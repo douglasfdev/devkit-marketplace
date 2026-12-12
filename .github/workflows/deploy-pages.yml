@@ -40,7 +40,7 @@ jobs:
 
       - name: Generate registry data for docs
         run: |
-          node dist/cli.js list --json > docs/registry-data.json
+          node cli/dist/index.js list --json > docs/registry-data.json
 
       - name: Copy assets
         run: |
