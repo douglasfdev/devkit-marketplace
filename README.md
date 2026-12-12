@@ -1,0 +1,226 @@
+# AI Marketplace Agnostic
+
+> **Provider-agnostic marketplace** for AI skills, agents, plugins, and MCP servers. Works with Claude Code, GitHub Copilot, OpenCode, Cursor, Windsurf, Codex CLI, and any tool that reads `AGENTS.md`.
+
+## 🎯 Philosophy
+
+- **Single Source of Truth**: All catalog, plugins, agents, skills, and MCP definitions live in this repository
+- **100% Agnostic Core**: Source files (`SKILL.md`, `AGENT.md`, `plugin.json`, `mcp.json`, `registry.json`) contain **no vendor-specific syntax, paths, or tool names** — only intent-oriented language
+- **No Conceptual Coupling**: Supports multiple independent domains organized in clear folders (`plugins/`, `agents/`, `skills/`, `mcps/`)
+- **Projection via Adapters**: A lightweight CLI reads `registry.json` and installs/compiles items into the exact format expected by each target provider
+
+## 📦 What's Inside
+
+| Category | Count | Description |
+|----------|-------|-------------|
+| **Plugins** | 1 | `collab-workflow` — End-to-end collaborative development workflow |
+| **Agents** | 2 | `architecture-reviewer`, `code-auditor` — Standalone reusable agents |
+| **Skills** | 2 | `collaborative-planning`, `spec-first` — Atomic skills |
+| **MCPs** | 1 | `git-context` — Git repository context server |
+
+## 🚀 Quick Start
+
+### Install the CLI (no installation needed)
+```bash
+# Run directly via npx
+npx github:douglasfdev/devkit-marketplace list
+
+# Or with bun
+bunx github:douglasfdev/devkit-marketplace list
+```
+
+### List available items
+```bash
+# All items
+ai-marketplace list
+
+# Filter by type
+ai-marketplace list --type skill
+ai-marketplace list --type agent
+ai-marketplace list --type plugin
+ai-marketplace list --type mcp
+
+# Filter by target provider
+ai-marketplace list --target opencode
+ai-marketplace list --target claude
+ai-marketplace list --target copilot
+ai-marketplace list --target agents-md
+
+# Filter by tags
+ai-marketplace list --tags planning,architecture
+```
+
+### Get detailed info
+```bash
+ai-marketplace info plugin:collab-workflow
+ai-marketplace info skill:spec-first
+ai-marketplace info agent:code-auditor
+ai-marketplace info mcp:git-context
+```
+
+### Install for your provider
+```bash
+# Install a plugin (includes its skills, agents, MCPs)
+ai-marketplace install plugin:collab-workflow --target=opencode --dest=/path/to/project
+
+# Install a standalone skill
+ai-marketplace install skill:spec-first --target=claude --dest=/path/to/project
+
+# Install an agent
+ai-marketplace install agent:code-auditor --target=copilot --dest=/path/to/project
+
+# Install an MCP server
+ai-marketplace install mcp:git-context --target=opencode --dest=/path/to/project
+
+# Dry run (see what would happen)
+ai-marketplace install plugin:collab-workflow --target=opencode --dry-run
+```
+
+### Supported Targets
+| Target | Output Location |
+|--------|-----------------|
+| `claude` | `.claude/skills/`, `.mcp.json` |
+| `copilot` | `.github/copilot-instructions.md`, `.github/agents/*.agent.md` |
+| `opencode` | `.opencode/skills/`, `opencode.json` |
+| `cursor` | `.cursor/rules/` (planned) |
+| `windsurf` | `.windsurf/rules/` (planned) |
+| `codex` | `.codex/` (planned) |
+| `agents-md` | `AGENTS.md` (managed section) |
+
+## 📁 Repository Structure
+
+```
+marketplace/
+├── registry.json                      # Central catalog (single source of truth)
+├── package.json                       # CLI entrypoint (bin: ai-marketplace)
+├── cli/
+│   ├── index.ts                       # Commands: list, info, install, validate
+│   ├── commands/                      # Command implementations
+│   └── adapters/                      # Provider-specific projections
+│       ├── claude.ts
+│       ├── copilot.ts
+│       ├── opencode.ts
+│       └── agents-md.ts
+├── plugins/
+│   └── collab-workflow/
+│       ├── plugin.json                # Agnostic manifest
+│       ├── agents/architecture-reviewer.md
+│       └── skills/collaborative-planning/SKILL.md
+├── agents/
+│   └── code-auditor.md                # Standalone agent
+├── skills/
+│   └── spec-first/SKILL.md            # Standalone skill
+├── mcps/
+│   └── git-context.json               # Canonical MCP definition
+└── .github/workflows/
+    └── sync-manifests.yml             # Auto-generates native manifests on push
+```
+
+## 🛠 Development
+
+```bash
+# Clone and install
+git clone https://github.com/douglasfdev/devkit-marketplace.git
+cd devkit-marketplace
+npm install
+
+# Build CLI
+npm run build
+
+# Run locally
+npm run dev -- list --target opencode
+
+# Validate registry integrity
+npm run validate
+
+# Run tests
+npm test
+```
+
+## 📋 Manifest Formats
+
+### Skill (SKILL.md)
+```markdown
+---
+name: my-skill
+displayName: My Skill
+description: What it does
+version: 1.0.0
+type: skill
+tags: [tag1, tag2]
+triggers: ["keyword1", "keyword2"]
+targets: [claude, copilot, opencode, agents-md]
+---
+# Skill Instructions
+Neutral, intent-oriented instructions...
+```
+
+### Agent (AGENT.md)
+```markdown
+---
+name: my-agent
+displayName: My Agent
+description: What it does
+version: 1.0.0
+type: agent
+tags: [tag1, tag2]
+triggers: ["trigger phrase"]
+targets: [claude, copilot, opencode, agents-md]
+capabilities: [cap1, cap2]
+---
+# Agent Instructions
+...
+```
+
+### Plugin (plugin.json)
+```json
+{
+  "name": "my-plugin",
+  "version": "1.0.0",
+  "description": "Plugin description",
+  "skills": ["skill-name"],
+  "agents": ["agent-name"],
+  "mcps": ["mcp-name"],
+  "config": { "skill-name": { "option": "value" } }
+}
+```
+
+### MCP (mcp.json)
+```json
+{
+  "name": "my-mcp",
+  "version": "1.0.0",
+  "description": "MCP server description",
+  "command": "npx",
+  "args": ["-y", "@pkg/server"],
+  "env": { "VAR": "${workspaceRoot}" },
+  "capabilities": { "tools": [...] }
+}
+```
+
+## 🔄 Adding New Items
+
+1. Create the source file in the appropriate folder (`plugins/`, `agents/`, `skills/`, `mcps/`)
+2. Add entry to `registry.json` with metadata
+3. Run `npm run validate` to verify
+4. Push — GitHub Action auto-generates native manifests
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-skill`)
+3. Add your skill/agent/plugin/MCP following the formats above
+4. Update `registry.json`
+5. Run `npm run validate`
+6. Commit and push
+7. Open a Pull Request
+
+## 📄 License
+
+MIT — Free to use, modify, and distribute.
+
+## 🔗 Links
+
+- **Repository**: https://github.com/douglasfdev/devkit-marketplace
+- **Issues**: https://github.com/douglasfdev/devkit-marketplace/issues
+- **Discussions**: https://github.com/douglasfdev/devkit-marketplace/discussions
