@@ -2,24 +2,34 @@
 description: Generate type-safe code from approved specifications
 ---
 
+⚠️ **GATE ENFORCEMENT: THIS COMMAND ONLY GENERATES CODE TO STAGING. DO NOT MOVE TO SRC/, RUN TESTS, OR EXECUTE COMMANDS.**
 
-# /devkit-spec:generate
+# /devkit-spec/generate
 
 **Gate 5: Code Generated** — Generate implementation code from specs.
 
-Invokes `spec-to-code` skill. Output goes to staging area `.devkit-spec/generated/`.
+**MANDATORY BEHAVIOR:**
+- FIRST: Read `.devkit-spec/pipeline-state-{SPEC}.json`
+- VERIFY: Gates 1-4 have `status: "passed"` (spec approved, tasks, validation, ADRs)
+- IF any gate missing → **BLOCK** with specific missing gate command
+- ONLY generate code to `.devkit-spec/generated/` (staging)
+- Update pipeline-state.json gate 5 → passed (with reviewedBy after manual review)
+- **STOP** — tell user: "Review code in .devkit-spec/generated/, then run `/devkit-spec/test`"
+- **NEVER** move to src/, run cargo/npm, execute tests, or any commands
+
+Invokes `spec-to-code` skill (which enforces Gate 5).
 
 ## Usage
 
 ```bash
 # Generate TypeScript types + client SDK
-/devkit-spec:generate SPEC-042 --lang typescript --client true
+/devkit-spec/generate SPEC-042 --lang typescript --client true
 
 # Generate multi-language
-/devkit-spec:generate SPEC-042 --lang typescript,python,go --server true --validation true
+/devkit-spec/generate SPEC-042 --lang typescript,python,go --server true --validation true
 
 # Custom output directory
-/devkit-spec:generate SPEC-042 --output .devkit-spec/generated --lang typescript,python
+/devkit-spec/generate SPEC-042 --output .devkit-spec/generated --lang typescript,python
 ```
 
 ## Generators (from plugin.json config)

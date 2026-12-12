@@ -2,27 +2,38 @@
 description: Validate specifications against rulesets (Spectral + custom)
 ---
 
+⚠️ **GATE ENFORCEMENT: THIS COMMAND ONLY VALIDATES. DO NOT FIX CODE, GENERATE ANYTHING, OR EXECUTE COMMANDS.**
 
-# /devkit-spec:validate
+# /devkit-spec/validate
 
 **Gate 3: Governance** — Validate specs against structure, style, security, and performance rules.
 
-Invokes `spec-validation` skill with Spectral + custom rulesets.
+**MANDATORY BEHAVIOR:**
+- FIRST: Read `.devkit-spec/pipeline-state-{SPEC}.json`
+- VERIFY: Gates 1-2 have `status: "passed"` (spec approved, tasks defined)
+- IF Gate 1 or 2 missing → **BLOCK** with specific missing gate command
+- ONLY run Spectral + custom rulesets, output results
+- Save `.devkit-spec/validation-{SPEC}.json`
+- Update pipeline-state.json gate 3 → passed (if no errors)
+- **STOP** — tell user next step: `/devkit-spec/adr` (if ADRs needed) or `/devkit-spec/generate`
+- **NEVER** fix code, generate anything, run commands
+
+Invokes `spec-validation` skill (which enforces Gate 3).
 
 ## Usage
 
 ```bash
 # Default validation (extended ruleset)
-/devkit-spec:validate SPEC-042
+/devkit-spec/validate SPEC-042
 
 # With security ruleset
-/devkit-spec:validate SPEC-042 --ruleset security
+/devkit-spec/validate SPEC-042 --ruleset security
 
 # All rulesets, fail on warnings
-/devkit-spec:validate SPEC-042 --ruleset all --fail-on-warn true
+/devkit-spec/validate SPEC-042 --ruleset all --fail-on-warn true
 
 # SARIF output for CI integration
-/devkit-spec:validate SPEC-042 --format sarif --output validation-results.sarif
+/devkit-spec/validate SPEC-042 --format sarif --output validation-results.sarif
 ```
 
 ## Rulesets

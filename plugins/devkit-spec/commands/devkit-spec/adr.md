@@ -2,36 +2,47 @@
 description: Manage Architecture Decision Records (ADRs)
 ---
 
+⚠️ **GATE ENFORCEMENT: THIS COMMAND ONLY MANAGES ADRs. DO NOT GENERATE CODE OR IMPLEMENT DECISIONS.**
 
-# /devkit-spec:adr
+# /devkit-spec/adr
 
 **Gate 4: ADRs Accepted** — Manage Architectural Decision Records lifecycle.
 
-Invokes `adr-management` skill + `spec-architect` agent for approval.
+**MANDATORY BEHAVIOR:**
+- FIRST: Read `.devkit-spec/pipeline-state-{SPEC}.json`
+- VERIFY: Gates 1-3 have `status: "passed"` (spec approved, tasks defined, validation passed)
+- IF any gate missing → **BLOCK** with specific missing gate command
+- ONLY create/edit ADRs in `.devkit-spec/adrs/draft-ADR-XXX.md`
+- Link ADR to spec via `relatedAdrs` in spec frontmatter
+- Update pipeline-state.json gate 4 → started (→ passed after approval)
+- **STOP** — tell user next step: `/devkit-spec/generate` (after ADR approved)
+- **NEVER** generate code, implement decisions, run commands
+
+Invokes `adr-management` skill + `spec-architect` agent (which enforce Gate 4).
 
 ## Usage
 
 ```bash
 # Create new ADR
-/devkit-spec:adr create "Idempotency keys for Payment API" --spec SPEC-042 --template standard --reviewers @architect,@tech-lead
+/devkit-spec/adr create "Idempotency keys for Payment API" --spec SPEC-042 --template standard --reviewers @architect,@tech-lead
 
 # List all ADRs
-/devkit-spec:adr list
+/devkit-spec/adr list
 
 # Show ADR details
-/devkit-spec:adr show ADR-012
+/devkit-spec/adr show ADR-012
 
 # Link ADR to spec
-/devkit-spec:adr link ADR-012 --spec SPEC-042
+/devkit-spec/adr link ADR-012 --spec SPEC-042
 
 # Impact analysis
-/devkit-spec:adr impact ADR-012
+/devkit-spec/adr impact ADR-012
 
 # Request approval from spec-architect
-/devkit-spec:adr approve ADR-012 --reviewers @architect
+/devkit-spec/adr approve ADR-012 --reviewers @architect
 
 # Apply — finalize ADR (move from draft to docs/adr/)
-/devkit-spec:adr apply ADR-012
+/devkit-spec/adr apply ADR-012
 ```
 
 ## Templates

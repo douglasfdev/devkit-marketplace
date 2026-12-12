@@ -2,28 +2,47 @@
 description: Create, edit, or validate feature specifications (Markdown + YAML frontmatter)
 ---
 
+⚠️ **GATE ENFORCEMENT: THIS COMMAND ONLY CREATES/EDITS SPECS. DO NOT GENERATE CODE, RUN COMMANDS, OR EXECUTE ANY IMPLEMENTATION.**
 
-# /devkit-spec:spec
+# /devkit-spec/spec
 
 **Gate 1: Spec Authored** — Create and manage feature specifications using Markdown + YAML frontmatter.
 
-Invokes `spec-authoring` skill.
+**MANDATORY BEHAVIOR:**
+- ONLY create/edit the spec file in `specs/features/` or `specs/openapi/`
+- Set `status: "draft"` in frontmatter
+- Update `.devkit-spec/pipeline-state-{SPEC}.json` gate 1 → started
+- **STOP** — tell user next step: `/devkit-spec/plan SPEC-XXX`
+- **NEVER** generate code, create directories, run cargo, npm, or any commands
+- **NEVER** implement anything
+
+Invokes `spec-authoring` skill (which enforces Gate 1 only).
 
 ## Usage
 
 ```bash
 # Create new feature spec
-/devkit-spec:spec create --spec SPEC-042 --title "Payment Refunds" --type feature
+/devkit-spec/spec create --spec SPEC-042 --title "Payment Refunds" --type feature
 
 # Edit existing spec
-/devkit-spec:spec edit --spec SPEC-042
+/devkit-spec/spec edit --spec SPEC-042
 
 # Validate spec structure
-/devkit-spec:spec validate --spec SPEC-042
+/devkit-spec/spec validate --spec SPEC-042
 
-# Apply — marks spec as approved
-/devkit-spec:spec apply --spec SPEC-042
+# Apply — marks spec as approved (status: draft → approved)
+/devkit-spec/spec apply --spec SPEC-042
 ```
+
+## Expected Output (ONLY this)
+
+```
+✅ Created spec: specs/features/SPEC-042.md
+📋 Pipeline state updated: gate 1 started
+👉 Next step: Run `/devkit-spec/plan SPEC-042` to define tasks
+```
+
+**If you see code generation, directory creation, or command execution → YOU VIOLATED GATE 1. STOP.**
 
 ## Feature Spec Template
 

@@ -2,24 +2,34 @@
 description: Break specification into tasks with estimates and owners
 ---
 
+⚠️ **GATE ENFORCEMENT: THIS COMMAND ONLY CREATES TASK PLAN. DO NOT IMPLEMENT TASKS, GENERATE CODE, OR EXECUTE ANYTHING.**
 
-# /devkit-spec:plan
+# /devkit-spec/plan
 
 **Gate 2: Tasks Defined** — Break spec into actionable tasks with estimates and owners.
 
-Invokes `collaborative-planning` skill + `spec-authoring` for task breakdown.
+**MANDATORY BEHAVIOR:**
+- FIRST: Read `.devkit-spec/pipeline-state-{SPEC}.json`
+- VERIFY: Gate 1 has `status: "passed"` (spec approved)
+- IF Gate 1 missing → **BLOCK** with: "Run `/devkit-spec/spec apply SPEC-XXX` first to approve spec"
+- ONLY create `.devkit-spec/tasks-{SPEC}.json`
+- Update pipeline-state.json gate 2 → passed
+- **STOP** — tell user next step: `/devkit-spec/validate SPEC-XXX`
+- **NEVER** implement tasks, generate code, run cargo, npm, or any commands
+
+Invokes `collaborative-planning` skill (which enforces Gate 2).
 
 ## Usage
 
 ```bash
 # Generate task breakdown from spec
-/devkit-spec:plan SPEC-042
+/devkit-spec/plan SPEC-042
 
 # With custom sprint capacity
-/devkit-spec:plan SPEC-042 --sprint 30
+/devkit-spec/plan SPEC-042 --sprint 30
 
 # View existing plan
-/devkit-spec:plan SPEC-042 --view
+/devkit-spec/plan SPEC-042 --view
 ```
 
 ## Output
