@@ -1,11 +1,11 @@
-import { RegistryEntry, InstallOptions } from '../index.js';
+import { RegistryEntry, InstallOptions } from '../types/index.js';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = new URL('.', import.meta.url).pathname;
-const ADAPTERS_DIR = __dirname;
+const __dirname = dirname(__filename);
+const ROOT = resolve(__dirname, '..', '..');
 
 export async function installClaude(entry: RegistryEntry, dest: string, options: InstallOptions): Promise<void> {
   const { name, displayName, description, type, entryPath, tags, triggers } = entry;
@@ -13,7 +13,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
   // Claude uses .claude/skills/ directory for skills
   if (type === 'skill') {
     const skillPath = join(dest, '.claude', 'skills', name);
-    const content = readFileSync(join(options.root, entryPath), 'utf-8');
+    const content = readFileSync(join(ROOT, entryPath), 'utf-8');
 
     if (!existsSync(skillPath)) {
       mkdirSync(skillPath, { recursive: true });
@@ -33,7 +33,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
   // Claude uses .mcp.json for MCP servers
   if (type === 'mcp') {
     const manifestPath = join(dest, '.mcp.json');
-    const manifest = readFileSync(join(options.root, entryPath), 'utf-8');
+    const manifest = readFileSync(join(ROOT, entryPath), 'utf-8');
     const mcpConfig = JSON.parse(manifest);
 
     if (!options.dryRun) {
@@ -50,7 +50,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
   // Claude agents are installed as skills too
   if (type === 'agent') {
     const skillPath = join(dest, '.claude', 'skills', name);
-    const content = readFileSync(join(options.root, entryPath), 'utf-8');
+    const content = readFileSync(join(ROOT, entryPath), 'utf-8');
 
     if (!existsSync(skillPath)) {
       mkdirSync(skillPath, { recursive: true });
@@ -79,7 +79,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
           : null;
 
         if (skillEntry) {
-          const skillContent = readFileSync(join(options.root, skillEntry.entryPath), 'utf-8');
+          const skillContent = readFileSync(join(ROOT, skillEntry.entryPath), 'utf-8');
           const skillDestPath = join(dest, '.claude', 'skills', skillName);
           if (!existsSync(skillDestPath)) {
             mkdirSync(skillDestPath, { recursive: true });
@@ -103,7 +103,7 @@ export async function installClaude(entry: RegistryEntry, dest: string, options:
           : null;
 
         if (agentEntry) {
-          const agentContent = readFileSync(join(options.root, agentEntry.entryPath), 'utf-8');
+          const agentContent = readFileSync(join(ROOT, agentEntry.entryPath), 'utf-8');
           const agentDestPath = join(dest, '.claude', 'skills', agentName);
           if (!existsSync(agentDestPath)) {
             mkdirSync(agentDestPath, { recursive: true });

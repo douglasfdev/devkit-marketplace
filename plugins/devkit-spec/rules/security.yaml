@@ -1,0 +1,208 @@
+# Security Ruleset for Spec Validation
+
+extends:
+  - spectral:oas
+
+rules:
+  # ===========================================
+  # AUTHENTICATION & AUTHORIZATION
+  # ===========================================
+  
+  auth-scheme-defined:
+    message: "Authentication security scheme must be defined (OAuth2, JWT, API Key, etc.)"
+    severity: error
+    given: "$.components.securitySchemes"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          minProperties: 1
+  
+  auth-scheme-strong:
+    message: "Prefer OAuth2 or JWT over API Key or Basic Auth"
+    severity: warn
+    given: "$.components.securitySchemes.*"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: ["oauth2", "http"]
+            scheme:
+              type: string
+              enum: ["bearer"]
+  
+  # ===========================================
+  # DATA PROTECTION
+  # ===========================================
+  
+  pii-field-marked:
+    message: "Fields containing PII must have x-pii: true extension"
+    severity: error
+    given: "$.components.schemas[*].properties[*][?(@.format =~ /email|phone|ssn|credit-card|iban/ or @.pattern =~ /.*[Pp][Ii][Ii].*/)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-pii"
+  
+  sensitive-data-not-logged:
+    message: "Fields marked x-pii or x-sensitive should not appear in logging examples"
+    severity: warn
+    given: "$.components.schemas[*].properties[*][?(@.x-pii == true or @.x-sensitive == true)].example"
+    then:
+      function: falsiness
+  
+  encryption-at-rest:
+    message: "Data models storing sensitive data should document encryption"
+    severity: info
+    given: "$.components.schemas[*][?(@.properties[*].x-pii == true)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-encryption"
+  
+  # ===========================================
+  # INPUT VALIDATION
+  # ===========================================
+  
+  string-fields-have-constraints:
+    message: "String fields should have minLength/maxLength/pattern constraints"
+    severity: warn
+    given: "$.components.schemas[*].properties[*][?(@.type == 'string')]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            minLength:
+              type: integer
+              minimum: 0
+            maxLength:
+              type: integer
+              minimum: 1
+            pattern:
+              type: string
+          required: []
+          minProperties: 1
+  
+  numeric-fields-have-bounds:
+    message: "Numeric fields should have minimum/maximum constraints"
+    severity: warn
+    given: "$.components.schemas[*].properties[*][?(@.type == 'integer' or @.type == 'number')]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            minimum:
+              type: number
+            maximum:
+              type: number
+          required: []
+          minProperties: 1
+  
+  array-fields-have-limits:
+    message: "Array fields should have minItems/maxItems constraints"
+    severity: warn
+    given: "$.components.schemas[*].properties[*][?(@.type == 'array')]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            minItems:
+              type: integer
+              minimum: 0
+            maxItems:
+              type: integer
+              minimum: 1
+          required: []
+          minProperties: 1
+  
+  # ===========================================
+  # RATE LIMITING & DOS PROTECTION
+  # ===========================================
+  
+  rate-limiting-documented:
+    message: "API should document rate limiting in responses or security scheme"
+    severity: info
+    given: "$"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            x-rate-limiting:
+              type: object
+              properties:
+                requestsPerWindow:
+                  type: integer
+                windowSeconds:
+                  type: integer
+                scope:
+                  type: string
+                  enum: ["ip", "user", "api-key", "global"]
+  
+  # ===========================================
+  # CORS & HEADERS
+  # ===========================================
+  
+  cors-policy-defined:
+    message: "CORS policy should be documented for browser consumers"
+    severity: info
+    given: "$"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-cors"
+  
+  security-headers-documented:
+    message: "Security headers should be documented in responses"
+    severity: info
+    given: "$.paths[*][*].responses.200.headers"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            "Strict-Transport-Security":
+              type: object
+            "X-Content-Type-Options":
+              type: object
+            "X-Frame-Options":
+              type: object
+            "Content-Security-Policy":
+              type: object
+            "Referrer-Policy":
+              type: object
+  
+  # ===========================================
+  # AUDIT & COMPLIANCE
+  # ===========================================
+  
+  audit-logging-specified:
+    message: "Operations modifying sensitive data should specify audit logging requirements"
+    severity: warn
+    given: "$.paths[*][post,put,patch,delete][?(@.x-audit == true or @.security[*].scopes[*].contains('write'))]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-audit-details"
+  
+  data-retention-documented:
+    message: "Specifications handling personal data should document retention policy"
+    severity: warn
+    given: "$.components.schemas[*][?(@.properties[*].x-pii == true)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-retention"

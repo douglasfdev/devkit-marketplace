@@ -1,7 +1,7 @@
 {
   "$schema": "https://ai-marketplace.dev/schema/registry.v1.json",
-  "version": "1.0.0",
-  "generatedAt": "2026-12-12T00:00:00.000Z",
+  "version": "1.1.0",
+  "generatedAt": "2026-12-12T10:45:00.000Z",
   "plugins": {
     "collab-workflow": {
       "name": "collab-workflow",
@@ -19,7 +19,38 @@
       "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
       "author": "AI Marketplace Team",
       "license": "MIT",
-      "repository": "https://github.com/user/ai-marketplace-agnostic"
+      "repository": "https://github.com/douglasfdev/devkit-marketplace"
+    },
+    "devkit-spec": {
+      "name": "devkit-spec",
+      "displayName": "DevKit Spec-Driven Development Toolkit",
+      "description": "Complete Spec-Driven Development toolkit based on OpenSpec principles. Provides end-to-end SDD workflow: spec authoring, validation, code generation, test generation, change impact analysis, traceability documentation, ADR management, and contract testing.",
+      "version": "1.0.0",
+      "type": "plugin",
+      "entryPath": "plugins/devkit-spec/plugin.json",
+      "tags": ["sdd", "spec-driven", "openapi", "asyncapi", "contract-testing", "traceability", "adr", "compliance", "code-generation", "spec-validation"],
+      "dependencies": {
+        "skills": [
+          "spec-authoring",
+          "spec-validation",
+          "spec-to-code",
+          "spec-test-generation",
+          "spec-change-impact",
+          "trace-docs",
+          "adr-management",
+          "contract-testing"
+        ],
+        "agents": [
+          "spec-architect",
+          "spec-reviewer",
+          "traceability-auditor"
+        ],
+        "mcps": ["git-context"]
+      },
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT",
+      "repository": "https://github.com/douglasfdev/devkit-marketplace"
     }
   },
   "agents": {
@@ -34,6 +65,58 @@
       "capabilities": ["static-analysis", "dependency-check", "architecture-review", "report-generation"],
       "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
       "author": "AI Marketplace Team",
+      "license": "MIT"
+    },
+    "architecture-reviewer": {
+      "name": "architecture-reviewer",
+      "displayName": "Architecture Reviewer Agent",
+      "description": "Performs comprehensive architecture reviews for software systems, evaluating scalability, maintainability, security, and performance",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "plugins/collab-workflow/agents/architecture-reviewer.md",
+      "tags": ["architecture", "review", "scalability", "security", "performance", "maintainability"],
+      "capabilities": ["architecture-review", "threat-modeling", "capacity-planning", "adr-generation"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "AI Marketplace Team",
+      "license": "MIT"
+    },
+    "spec-architect": {
+      "name": "spec-architect",
+      "displayName": "Specification Architect Agent",
+      "description": "Reviews and validates specifications for architectural alignment, completeness, feasibility, and consistency. Provides expert guidance on spec design and approves ADRs.",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "plugins/devkit-spec/agents/spec-architect.md",
+      "tags": ["architecture", "review", "spec-design", "adr-approval", "governance", "sdd"],
+      "capabilities": ["spec-review", "adr-approval", "architecture-guidance", "feasibility-analysis", "consistency-check"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "spec-reviewer": {
+      "name": "spec-reviewer",
+      "displayName": "Specification Reviewer Agent",
+      "description": "Performs detailed line-by-line specification reviews, validates against checklists, manages review workflows, and tracks review status.",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "plugins/devkit-spec/agents/spec-reviewer.md",
+      "tags": ["review", "workflow", "checklist", "approval", "collaboration", "sdd"],
+      "capabilities": ["review-coordination", "checklist-validation", "workflow-management", "comment-tracking", "approval-tracking"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "traceability-auditor": {
+      "name": "traceability-auditor",
+      "displayName": "Traceability Auditor Agent",
+      "description": "Audits traceability completeness and correctness across the specification portfolio. Generates compliance reports, identifies gaps, and ensures audit readiness.",
+      "version": "1.0.0",
+      "type": "agent",
+      "entryPath": "plugins/devkit-spec/agents/traceability-auditor.md",
+      "tags": ["audit", "traceability", "compliance", "gap-analysis", "rtm", "sdd"],
+      "capabilities": ["traceability-audit", "compliance-reporting", "gap-analysis", "evidence-collection", "audit-readiness"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
       "license": "MIT"
     }
   },
@@ -63,6 +146,110 @@
       "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
       "author": "AI Marketplace Team",
       "license": "MIT"
+    },
+    "spec-authoring": {
+      "name": "spec-authoring",
+      "displayName": "Specification Authoring",
+      "description": "Guides creation of comprehensive specifications using structured templates, supporting multiple formats (OpenAPI, AsyncAPI, JSON Schema, Protobuf, Markdown+YAML)",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/spec-authoring/SKILL.md",
+      "tags": ["specification", "authoring", "template", "openapi", "asyncapi", "json-schema", "protobuf", "sdd"],
+      "triggers": ["write spec", "create specification", "author spec", "new api spec", "new feature spec", "spec template"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "spec-validation": {
+      "name": "spec-validation",
+      "displayName": "Specification Validation",
+      "description": "Validates specifications against structure, completeness, style, security, and performance rulesets. Integrates with Spectral, custom rules, and CI pipelines.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/spec-validation/SKILL.md",
+      "tags": ["validation", "linting", "spectral", "quality-gates", "ci", "sdd"],
+      "triggers": ["validate spec", "lint spec", "check specification", "spec quality", "validate openapi", "validate asyncapi"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "spec-to-code": {
+      "name": "spec-to-code",
+      "displayName": "Specification to Code Generation",
+      "description": "Generates type-safe code, server stubs, client SDKs, and validation middleware from approved specifications. Supports TypeScript, Python, Go, Rust, Java, and more.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/spec-to-code/SKILL.md",
+      "tags": ["code-generation", "typescript", "python", "go", "rust", "java", "openapi", "asyncapi", "sdd"],
+      "triggers": ["generate code", "generate types", "generate client", "generate server", "codegen", "spec to code"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "spec-test-generation": {
+      "name": "spec-test-generation",
+      "displayName": "Specification Test Generation",
+      "description": "Generates contract tests, property-based tests, integration tests, and chaos tests from specifications. Supports Pact, Schemathesis, Property-based testing, and more.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/spec-test-generation/SKILL.md",
+      "tags": ["testing", "contract-testing", "property-testing", "pact", "schemathesis", "fuzzing", "sdd"],
+      "triggers": ["generate tests", "contract tests", "property tests", "spec tests", "generate pact", "test generation"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "spec-change-impact": {
+      "name": "spec-change-impact",
+      "displayName": "Specification Change Impact Analysis",
+      "description": "Analyzes impact of specification changes: breaking change detection, consumer impact assessment, migration guide generation, and deprecation management.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/spec-change-impact/SKILL.md",
+      "tags": ["breaking-changes", "impact-analysis", "migration", "deprecation", "versioning", "semver", "sdd"],
+      "triggers": ["breaking changes", "impact analysis", "spec diff", "migration guide", "deprecation", "version bump"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "trace-docs": {
+      "name": "trace-docs",
+      "displayName": "Traceability Documentation",
+      "description": "Generates comprehensive traceability artifacts: requirements traceability matrix (RTM), test coverage mapping, implementation traceability, change history, compliance reports, and living documentation.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/trace-docs/SKILL.md",
+      "tags": ["traceability", "documentation", "rtm", "compliance", "audit", "coverage", "sdd", "devkit-spec:trace", "devkit-spec:doc"],
+      "triggers": ["traceability", "traceability matrix", "rtm", "requirements coverage", "test coverage mapping", "compliance report", "audit trail", "living documentation", "devkit-spec:trace", "devkit-spec:doc"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "adr-management": {
+      "name": "adr-management",
+      "displayName": "Architecture Decision Record Management",
+      "description": "Manages Architecture Decision Records (ADRs) linked to specifications. Provides templates, lifecycle management, automatic linking, and decision impact analysis.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/adr-management/SKILL.md",
+      "tags": ["adr", "architecture", "decision", "documentation", "governance", "sdd"],
+      "triggers": ["adr", "architecture decision", "decision record", "architectural decision", "create adr"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
+    },
+    "contract-testing": {
+      "name": "contract-testing",
+      "displayName": "Contract Testing",
+      "description": "Implements consumer-driven contract testing with Pact, provider verification, contract publishing, and compatibility matrix management.",
+      "version": "1.0.0",
+      "type": "skill",
+      "entryPath": "plugins/devkit-spec/skills/contract-testing/SKILL.md",
+      "tags": ["contract-testing", "pact", "consumer-driven", "provider-verification", "compatibility", "ci", "sdd"],
+      "triggers": ["contract testing", "pact", "consumer driven", "provider verification", "contract publish", "compatibility matrix"],
+      "targets": ["claude", "copilot", "opencode", "cursor", "windsurf", "codex", "agents-md"],
+      "author": "DevKit Team",
+      "license": "MIT"
     }
   },
   "mcps": {
@@ -81,9 +268,9 @@
     }
   },
   "categories": {
-    "plugins": ["workflow", "integration", "toolchain", "governance"],
-    "agents": ["audit", "review", "generation", "analysis", "automation"],
-    "skills": ["planning", "coding", "testing", "documentation", "architecture"],
+    "plugins": ["workflow", "integration", "toolchain", "governance", "sdd"],
+    "agents": ["audit", "review", "generation", "analysis", "automation", "architecture", "compliance"],
+    "skills": ["planning", "coding", "testing", "documentation", "architecture", "spec-authoring", "spec-validation", "code-generation", "contract-testing", "traceability", "adr-management"],
     "mcps": ["vcs", "database", "api", "filesystem", "monitoring"]
   }
 }

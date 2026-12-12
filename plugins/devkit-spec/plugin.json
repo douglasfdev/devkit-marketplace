@@ -1,0 +1,102 @@
+{
+  "$schema": "https://ai-marketplace.dev/schema/plugin.v1.json",
+  "name": "devkit-spec",
+  "version": "1.0.0",
+  "description": "Spec-Driven Development toolkit based on OpenSpec principles. Provides end-to-end SDD workflow: authoring, validation, code generation, test generation, change impact analysis, traceability documentation, ADR management, and contract testing.",
+  "author": "DevKit Team",
+  "license": "MIT",
+  "repository": "https://github.com/douglasfdev/devkit-marketplace",
+  "skills": [
+    "spec-authoring",
+    "spec-validation",
+    "spec-to-code",
+    "spec-test-generation",
+    "spec-change-impact",
+    "trace-docs",
+    "adr-management",
+    "contract-testing"
+  ],
+  "agents": [
+    "spec-architect",
+    "spec-reviewer",
+    "traceability-auditor"
+  ],
+  "mcps": [
+    "git-context"
+  ],
+  "config": {
+    "spec-authoring": {
+      "templateDir": "templates/specs",
+      "defaultFormat": "markdown+yaml",
+      "supportedFormats": ["markdown+yaml", "openapi", "asyncapi", "json-schema", "protobuf"],
+      "requireApproval": true
+    },
+    "spec-validation": {
+      "rulesets": ["extended", "security", "performance"],
+      "failOnWarnings": false,
+      "customRules": "./rules/*.yaml"
+    },
+    "spec-to-code": {
+      "generators": {
+        "typescript": "openapi-typescript",
+        "python": "datamodel-code-generator",
+        "go": "oapi-codegen",
+        "rust": "openapi-generator",
+        "java": "openapi-generator"
+      },
+      "outputDir": "src/generated",
+      "overwriteProtection": true
+    },
+    "spec-test-generation": {
+      "frameworks": {
+        "typescript": ["vitest", "jest", "pact"],
+        "python": ["pytest", "schemathesis"],
+        "go": ["testify", "pact-go"]
+      },
+      "outputDir": "tests/contract",
+      "includeContractTests": true,
+      "includePropertyTests": true
+    },
+    "spec-change-impact": {
+      "breakingChangeDetection": true,
+      "consumerNotification": true,
+      "versioningStrategy": "semver",
+      "deprecationWindow": "90d"
+    },
+    "trace-docs": {
+      "outputDir": "docs/traceability",
+      "formats": ["markdown", "html", "pdf"],
+      "includeDiagrams": true,
+      "diagramEngine": "mermaid",
+      "traceabilityMatrix": true,
+      "requirementsCoverage": true,
+      "testCoverageMapping": true
+    },
+    "adr-management": {
+      "adrDir": "docs/adr",
+      "template": "templates/adr/template.md",
+      "requiredFields": ["status", "context", "decision", "consequences"],
+      "autoLink": true
+    },
+    "contract-testing": {
+      "provider": "pact",
+      "pactDir": "pacts",
+      "publishResults": true,
+      "brokerUrl": "${PACT_BROKER_URL}",
+      "consumerDriven": true
+    },
+    "spec-architect": {
+      "reviewCriteria": ["completeness", "consistency", "feasibility", "testability", "security"],
+      "outputFormat": "structured-report"
+    },
+    "spec-reviewer": {
+      "autoApproveThreshold": 0.9,
+      "requireHumanReview": ["breaking-changes", "security", "data-model"]
+    },
+    "traceability-auditor": {
+      "coverageThreshold": 0.8,
+      "reportFormat": "html",
+      "includeGapAnalysis": true
+    }
+  }
+}

@@ -1,6 +1,11 @@
-import { RegistryEntry, InstallOptions } from '../index.js';
+import { RegistryEntry, InstallOptions } from '../types/index.js';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT = resolve(__dirname, '..', '..');
 
 export async function installCopilot(entry: RegistryEntry, dest: string, options: InstallOptions): Promise<void> {
   const { name, displayName, description, type, entryPath, tags, triggers } = entry;
@@ -9,7 +14,7 @@ export async function installCopilot(entry: RegistryEntry, dest: string, options
   // and .github/agents/ for agents
 
   if (type === 'skill') {
-    const content = readFileSync(join(options.root, entryPath), 'utf-8');
+    const content = readFileSync(join(ROOT, entryPath), 'utf-8');
     const instructionsPath = join(dest, '.github', 'copilot-instructions.md');
 
     if (!options.dryRun) {
@@ -28,7 +33,7 @@ export async function installCopilot(entry: RegistryEntry, dest: string, options
   }
 
   if (type === 'agent') {
-    const content = readFileSync(join(options.root, entryPath), 'utf-8');
+    const content = readFileSync(join(ROOT, entryPath), 'utf-8');
     const agentsDir = join(dest, '.github', 'agents');
 
     if (!existsSync(agentsDir)) {

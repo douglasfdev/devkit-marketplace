@@ -1,6 +1,11 @@
-import { RegistryEntry, InstallOptions } from '../index.js';
+import { RegistryEntry, InstallOptions } from '../types/index.js';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT = resolve(__dirname, '..', '..');
 
 const MANAGED_SECTION_START = '<!-- AI-MARKETPLACE:MANAGED-START -->';
 const MANAGED_SECTION_END = '<!-- AI-MARKETPLACE:MANAGED-END -->';
@@ -17,7 +22,7 @@ export async function installAgentsMd(entry: RegistryEntry, dest: string, option
   }
 
   // Extract the managed section
-  const managedSection = generateManagedSection(entry, options.root);
+  const managedSection = generateManagedSection(entry);
 
   let newContent: string;
   if (existingContent.includes(MANAGED_SECTION_START) && existingContent.includes(MANAGED_SECTION_END)) {
@@ -38,9 +43,9 @@ export async function installAgentsMd(entry: RegistryEntry, dest: string, option
   }
 }
 
-function generateManagedSection(entry: RegistryEntry, root: string): string {
+function generateManagedSection(entry: RegistryEntry): string {
   const { name, displayName, description, type, entryPath, tags, triggers, version } = entry;
-  const content = readFileSync(join(root, entryPath), 'utf-8');
+  const content = readFileSync(join(ROOT, entryPath), 'utf-8');
 
   let section = `${MANAGED_SECTION_START}\n`;
   section += `## ${displayName} (${name}@${version})\n\n`;

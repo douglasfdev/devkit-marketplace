@@ -1,21 +1,17 @@
-import { Registry, RegistryEntry } from '../index.js';
+import { Registry, RegistryEntry, installClaude, installCopilot, installOpenCode, installAgentsMd } from '../index.js';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, cpSync } from 'fs';
 import { join, resolve, dirname, relative } from 'path';
 import { fileURLToPath } from 'url';
-import { claudeAdapter } from '../adapters/claude.js';
-import { copilotAdapter } from '../adapters/copilot.js';
-import { opencodeAdapter } from '../adapters/opencode.js';
-import { agentsMdAdapter } from '../adapters/agents-md.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..', '..');
 
 const ADAPTERS: Record<string, Adapter> = {
-  claude: claudeAdapter,
-  copilot: copilotAdapter,
-  opencode: opencodeAdapter,
-  'agents-md': agentsMdAdapter,
+  claude: installClaude,
+  copilot: installCopilot,
+  opencode: installOpenCode,
+  'agents-md': installAgentsMd,
 };
 
 interface Adapter {

@@ -1,6 +1,11 @@
 import { Registry, RegistryEntry } from '../index.js';
 import { readFileSync, existsSync } from 'fs';
-import { join, resolve } from 'path';
+import { join, resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT = resolve(__dirname, '..', '..');
 
 export async function validateCommand(registry: Registry): Promise<void> {
   console.log('\n🔍 Validating registry integrity...\n');
@@ -20,7 +25,7 @@ export async function validateCommand(registry: Registry): Promise<void> {
 
   for (const entry of allEntries) {
     // Validate entry path exists
-    const entryPath = join(process.cwd(), entry.entryPath);
+    const entryPath = join(ROOT, entry.entryPath);
     if (!existsSync(entryPath)) {
       console.error(`❌ [${entry.category}/${entry.name}] Entry path not found: ${entry.entryPath}`);
       errors++;

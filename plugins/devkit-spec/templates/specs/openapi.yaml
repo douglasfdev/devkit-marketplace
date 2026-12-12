@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: "{{serviceName}} API"
+  version: "{{version}}"
+  description: "{{description}}"
+  contact:
+    name: "{{teamName}}"
+    email: "{{teamEmail}}"
+  license:
+    name: "MIT"
+servers:
+  - url: "https://api.{{domain}}/v{{majorVersion}}"
+    description: "Production"
+  - url: "https://staging-api.{{domain}}/v{{majorVersion}}"
+    description: "Staging"
+paths: {}
+components:
+  schemas: {}
+  responses: {}
+  parameters: {}
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - BearerAuth: []
+tags: []
+externalDocs:
+  description: "Specification Traceability"
+  url: "https://docs.{{domain}}/traceability/{{specId}}"

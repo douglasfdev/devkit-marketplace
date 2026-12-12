@@ -1,0 +1,321 @@
+# Extended Spectral Ruleset for Spec Validation
+# Extends: spectral:oas, spectral:asyncapi
+
+extends:
+  - spectral:oas
+  - spectral:asyncapi
+
+rules:
+  # ===========================================
+  # NAMING CONVENTIONS
+  # ===========================================
+  
+  operation-id-format:
+    message: "Operation ID must be camelCase and follow pattern: {verb}{Resource}"
+    severity: error
+    recommended: true
+    given: "$.paths[*][*].operationId"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z]+([A-Z][a-zA-Z0-9]*)+$"
+  
+  parameter-name-casing:
+    message: "Parameter names must be camelCase"
+    severity: error
+    given: "$.paths[*][*].parameters[*].name"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z]+([A-Z][a-zA-Z0-9]*)*$"
+  
+  schema-property-casing:
+    message: "Schema property names must be camelCase"
+    severity: error
+    given: "$.components.schemas[*].properties[*].*~"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^[a-z]+([A-Z][a-zA-Z0-9]*)*$"
+  
+  enum-value-casing:
+    message: "Enum values should be UPPER_SNAKE_CASE or PascalCase"
+    severity: warn
+    given: "$.components.schemas[*].enum[*]"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^([A-Z][a-zA-Z0-9]*)+$|^([A-Z0-9]+_?)+$"
+  
+  # ===========================================
+  # COMPLETENESS
+  # ===========================================
+  
+  operation-summary:
+    message: "All operations must have a summary"
+    severity: error
+    given: "$.paths[*][*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "summary"
+  
+  operation-description:
+    message: "All operations should have a description"
+    severity: warn
+    given: "$.paths[*][*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "description"
+  
+  parameter-description:
+    message: "All parameters should have a description"
+    severity: warn
+    given: "$.paths[*][*].parameters[*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "description"
+  
+  response-description:
+    message: "All responses must have a description"
+    severity: error
+    given: "$.paths[*][*].responses[*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "description"
+  
+  schema-description:
+    message: "All schemas should have a description"
+    severity: warn
+    given: "$.components.schemas[*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "description"
+  
+  # ===========================================
+  # EXAMPLES
+  # ===========================================
+  
+  request-example:
+    message: "Request bodies should have examples"
+    severity: warn
+    given: "$.paths[*][*].requestBody.content[*].schema"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "example"
+  
+  response-examples:
+    message: "All success responses should have examples"
+    severity: warn
+    given: "$.paths[*][*].responses[?(@.key =~ /^2/)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "content.*.example"
+  
+  error-response-examples:
+    message: "All error responses should have examples"
+    severity: warn
+    given: "$.paths[*][*].responses[?(@.key =~ /^[45]/)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "content.*.example"
+  
+  # ===========================================
+  # SECURITY
+  # ===========================================
+  
+  security-defined:
+    message: "Security scheme must be defined and applied globally or per operation"
+    severity: error
+    given: "$"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: ["components", "security"]
+          properties:
+            components:
+              type: object
+              required: ["securitySchemes"]
+            security:
+              type: array
+              minItems: 1
+  
+  operation-security:
+    message: "Each operation should define security requirements"
+    severity: warn
+    given: "$.paths[*][*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "security"
+  
+  no-unencrypted-endpoints:
+    message: "All endpoints must require authentication (no empty security array)"
+    severity: error
+    given: "$.paths[*][*].security"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          not:
+            type: array
+            items: {}
+            minItems: 0
+            maxItems: 0
+  
+  # ===========================================
+  # PAGINATION & COLLECTIONS
+  # ===========================================
+  
+  pagination-on-collections:
+    message: "Collection endpoints (GET returning arrays) must support pagination"
+    severity: warn
+    given: "$.paths[*].get[?(@.responses['200'].content.*.schema.type == 'array' or @.responses['200'].content.*.schema.items)]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            parameters:
+              type: array
+              contains:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    pattern: "^(offset|limit|page|size|cursor|after|before)$"
+                  in:
+                    const: "query"
+          required: ["parameters"]
+  
+  # ===========================================
+  # VERSIONING & DEPRECATION
+  # ===========================================
+  
+  deprecated-sunset-header:
+    message: "Deprecated operations should document sunset date"
+    severity: warn
+    given: "$.paths[*][*][?(@.deprecated == true)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-sunset"
+  
+  version-in-url:
+    message: "API version must be in URL path (e.g., /v1/)"
+    severity: error
+    given: "$.servers[*].url"
+    then:
+      function: pattern
+      functionOptions:
+        match: ".*/v\\d+/.*"
+  
+  # ===========================================
+  # ERROR HANDLING
+  # ===========================================
+  
+  error-response-format:
+    message: "Error responses should follow standard error format"
+    severity: warn
+    given: "$.paths[*][*].responses[?(@.key =~ /^[45]/)]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            content:
+              type: object
+              properties:
+                "application/json":
+                  type: object
+                  properties:
+                    schema:
+                      type: object
+                      required: ["error", "message"]
+  
+  # ===========================================
+  # CUSTOM ORGANIZATIONAL RULES
+  # ===========================================
+  
+  spec-traceability-link:
+    message: "Specification must include traceability link in externalDocs"
+    severity: error
+    given: "$.externalDocs"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "url"
+  
+  spec-adr-reference:
+    message: "Architectural decisions should be referenced in x-adrs extension"
+    severity: warn
+    given: "$"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-adrs"
+  
+  spec-metadata-complete:
+    message: "Specification must have complete metadata (id, version, status, owner)"
+    severity: error
+    given: "$.x-spec-metadata"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: ["id", "version", "status", "owner", "created", "updated"]
+          properties:
+            id:
+              type: string
+              pattern: "^SPEC-\\d+$"
+            version:
+              type: string
+              pattern: "^\\d+\\.\\d+\\.\\d+(-[\\w.]+)?(\\+[\\w.]+)?$"
+            status:
+              type: string
+              enum: ["draft", "review", "approved", "implemented", "deprecated"]
+            owner:
+              type: string
+              pattern: "^@[a-zA-Z0-9-]+$"
+  
+  # ===========================================
+  # PERFORMANCE HINTS
+  # ===========================================
+  
+  response-cache-headers:
+    message: "GET endpoints should define cache-control headers in responses"
+    severity: info
+    given: "$.paths[*].get"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "responses.200.headers.Cache-Control"
+  
+  rate-limit-headers:
+    message: "Endpoints should document rate limit headers"
+    severity: info
+    given: "$.paths[*][*].responses.200.headers"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            "X-RateLimit-Limit":
+              type: object
+            "X-RateLimit-Remaining":
+              type: object
+            "X-RateLimit-Reset":
+              type: object

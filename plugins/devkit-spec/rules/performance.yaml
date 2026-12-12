@@ -1,0 +1,167 @@
+# Performance Ruleset for Spec Validation
+
+extends:
+  - spectral:oas
+
+rules:
+  # ===========================================
+  # PAGINATION & DATA VOLUME
+  # ===========================================
+  
+  pagination-on-collections:
+    message: "Collection endpoints must support pagination (offset/limit or cursor)"
+    severity: warn
+    given: "$.paths[*].get[?(@.responses['200'].content.*.schema.type == 'array' or @.responses['200'].content.*.schema.items)]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            parameters:
+              type: array
+              minItems: 1
+              contains:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    pattern: "^(offset|limit|page|size|cursor|after|before|first|last)$"
+                  in:
+                    const: "query"
+          required: ["parameters"]
+  
+  max-page-size-defined:
+    message: "Pagination should define maximum page size"
+    severity: info
+    given: "$.paths[*].get.parameters[?(@.name =~ /^(limit|size|first|last)$/)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "schema.maximum"
+  
+  # ===========================================
+  # RESPONSE SIZE & COMPRESSION
+  # ===========================================
+  
+  response-size-limit-documented:
+    message: "Large responses should document maximum size"
+    severity: info
+    given: "$.paths[*][*].responses.200.content.*[?(@.schema.type == 'array' or @.schema.items)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-max-size"
+  
+  compression-supported:
+    message: "API should support response compression (gzip, brotli)"
+    severity: info
+    given: "$.paths[*][*].responses.200.headers"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "Content-Encoding"
+  
+  # ===========================================
+  # CACHING
+  # ===========================================
+  
+  cache-headers-on-get:
+    message: "GET endpoints should define cache-control headers"
+    severity: warn
+    given: "$.paths[*].get.responses.200.headers"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "Cache-Control"
+  
+  etag-supported:
+    message: "GET endpoints should support ETag for conditional requests"
+    severity: info
+    given: "$.paths[*].get.responses.200.headers"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "ETag"
+  
+  last-modified-supported:
+    message: "GET endpoints should support Last-Modified for conditional requests"
+    severity: info
+    given: "$.paths[*].get.responses.200.headers"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "Last-Modified"
+  
+  # ===========================================
+  # DATABASE & QUERY HINTS
+  # ===========================================
+  
+  query-complexity-hint:
+    message: "Complex queries should document expected performance characteristics"
+    severity: info
+    given: "$.paths[*].get[?(@.parameters[*].name =~ /filter|search|sort/)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-query-complexity"
+  
+  index-hints:
+    message: "Filterable/sortable fields should document database indexes"
+    severity: info
+    given: "$.components.schemas[*].properties[*][?(@.x-filterable == true or @.x-sortable == true)]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-indexed"
+  
+  # ===========================================
+  # TIMEOUTS & CIRCUIT BREAKERS
+  # ===========================================
+  
+  timeout-documented:
+    message: "Operations should document expected latency targets"
+    severity: info
+    given: "$.paths[*][*]"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-latency-target"
+  
+  circuit-breaker-documented:
+    message: "Critical dependencies should document circuit breaker config"
+    severity: info
+    given: "$"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-circuit-breaker"
+  
+  # ===========================================
+  # ASYNC PATTERNS
+  # ===========================================
+  
+  async-for-long-running:
+    message: "Operations exceeding 30s should use async pattern (202 Accepted + polling/webhook)"
+    severity: warn
+    given: "$.paths[*][*][?(@.x-latency-target and @.x-latency-target.p99 > 30000)]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          properties:
+            responses:
+              type: object
+              properties:
+                "202":
+                  type: object
+  
+  webhook-documented:
+    message: "Async operations should document webhook/callback mechanism"
+    severity: info
+    given: "$.paths[*][*].responses.202"
+    then:
+      function: truthiness
+      functionOptions:
+        path: "x-webhook"
