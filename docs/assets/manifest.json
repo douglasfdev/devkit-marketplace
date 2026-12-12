@@ -1,0 +1,17 @@
+{
+  "name": "DevKit Marketplace",
+  "short_name": "DevKit Marketplace",
+  "description": "Provider-agnostic AI marketplace for skills, agents, plugins, and MCP servers",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#00d4aa",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
