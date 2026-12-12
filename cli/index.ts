@@ -15,7 +15,8 @@ import { validateCommand } from './commands/validate.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..');
+// Go up two levels: cli/dist -> cli -> package root (or cli -> package root in dev)
+const ROOT = resolve(__dirname, '..', '..');
 
 interface Registry {
   version: string;

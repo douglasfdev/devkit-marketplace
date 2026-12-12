@@ -5,7 +5,8 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..', '..');
+// commands/ is one level deeper: cli/dist/commands -> cli/dist -> cli -> package root
+const ROOT = resolve(__dirname, '..', '..', '..');
 
 export async function validateCommand(registry: Registry): Promise<void> {
   console.log('\n🔍 Validating registry integrity...\n');

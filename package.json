@@ -4,9 +4,10 @@
   "description": "Provider-agnostic AI marketplace for skills, agents, plugins and MCP servers",
   "type": "module",
   "bin": {
-    "ai-marketplace": "./cli/index.ts"
+    "ai-marketplace": "./cli/dist/index.js"
   },
   "scripts": {
+    "prepare": "npm run build",
     "build": "tsc --project cli/tsconfig.json",
     "dev": "tsx cli/index.ts",
     "test": "vitest run",

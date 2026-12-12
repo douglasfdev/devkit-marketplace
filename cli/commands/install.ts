@@ -5,7 +5,8 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..', '..');
+// commands/ is one level deeper: cli/dist/commands -> cli/dist -> cli -> package root
+const ROOT = resolve(__dirname, '..', '..', '..');
 
 const ADAPTERS: Record<string, (entry: RegistryEntry, dest: string, options: InstallOptions) => Promise<void>> = {
   claude: installClaude,

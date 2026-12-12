@@ -5,7 +5,8 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..', '..');
+// adapters/ is one level deeper: cli/dist/adapters -> cli/dist -> cli -> package root
+const ROOT = resolve(__dirname, '..', '..', '..');
 
 const MANAGED_SECTION_START = '<!-- AI-MARKETPLACE:MANAGED-START -->';
 const MANAGED_SECTION_END = '<!-- AI-MARKETPLACE:MANAGED-END -->';
