@@ -46,6 +46,9 @@ jobs:
         run: |
           cp assets/*.png docs/assets/ 2>/dev/null || true
 
+      - name: Add .nojekyll to disable Jekyll processing
+        run: touch docs/.nojekyll
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
